@@ -27,11 +27,22 @@ const CURATED_TAGS = [
 ];
 
 const MAX_IMAGES = 6;
+// The backend limits the stored HTML, not the visible text, so formatting counts too.
+const MAX_DESCRIPTION_LENGTH = 2500;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif"];
 
 const MAX_IMAGE_LENGTH = Math.floor(UPLOAD_REQUEST_BUDGET / MAX_IMAGES);
 
 const fileToDataURL = (file) => compressImage(file, MAX_IMAGE_LENGTH);
+
+const apiErrorMessage = (error) => {
+  const data = error?.response?.data;
+  if (!data || typeof data !== "object") return null;
+  if (typeof data.detail === "string") return data.detail;
+  const first = Object.values(data)[0];
+  if (Array.isArray(first) && typeof first[0] === "string") return first[0];
+  return typeof first === "string" ? first : null;
+};
 
 function AccountProject({ isMembershipExpired }) {
   const [t] = useTranslation("translation");
@@ -154,7 +165,12 @@ function AccountProject({ isMembershipExpired }) {
 
   const plainDescription = description.replace(/<[^>]+>/g, "").trim();
   const projectNameError = submitAttempted ? validate({ project_name: projectName }).project_name : "";
-  const descriptionError = submitAttempted && !plainDescription ? ERROR.GENERIC.REQUIRED : "";
+  const descriptionTooLong = description.length > MAX_DESCRIPTION_LENGTH;
+  const descriptionError = descriptionTooLong
+    ? t("compte.descripcio-massa-llarga", { max: MAX_DESCRIPTION_LENGTH })
+    : submitAttempted && !plainDescription
+      ? ERROR.GENERIC.REQUIRED
+      : "";
   const imagesError = submitAttempted && images.length === 0 ? ERROR.GENERIC.REQUIRED : "";
 
   const handleSubmit = (e) => {
@@ -165,7 +181,13 @@ function AccountProject({ isMembershipExpired }) {
     const hasDescription = plainDescription.length > 0;
     const linksInvalid = mediaLinks.some(linkError);
 
-    if (fieldErrors.project_name || !hasImages || !hasDescription || linksInvalid) {
+    if (
+      fieldErrors.project_name ||
+      !hasImages ||
+      !hasDescription ||
+      descriptionTooLong ||
+      linksInvalid
+    ) {
       setMessage(linksInvalid ? t("compte.enllac-invalid") : "");
       return;
     }
@@ -193,9 +215,10 @@ function AccountProject({ isMembershipExpired }) {
         setSubmitAttempted(false);
         setMessage("");
       })
-      .catch(() => {
-        notificationToast(t("errors.general"), "error");
-        setMessage(t("errors.general"));
+      .catch((error) => {
+        const errorMessage = apiErrorMessage(error) || t("errors.general");
+        notificationToast(errorMessage, "error");
+        setMessage(errorMessage);
       })
       .finally(() => setSaving(false));
   };
@@ -280,7 +303,7 @@ function AccountProject({ isMembershipExpired }) {
               label=""
             />
             <span className="account-project__hint">
-              {plainDescription.length} {t("compte.caracters")}
+              {description.length} / {MAX_DESCRIPTION_LENGTH} {t("compte.caracters-amb-format")}
             </span>
             {descriptionError && <span className="compte-field-error">{descriptionError}</span>}
           </div>
