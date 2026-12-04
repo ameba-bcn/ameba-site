@@ -29,6 +29,8 @@
     "substitueix": "Canvia",
     "elimina": "Elimina",
     "imatges-hint": "JPG o PNG. La primera imatge és la del directori.",
+    "imatge-invalida": "No s'ha pogut llegir la imatge. Prova amb un altre fitxer JPG o PNG.",
+    "imatges-massa-grans": "Les imatges pesen massa per desar-les juntes. Treu-ne alguna o fes servir fitxers més petits.",
     "publicat-al-directori": "Publicat al directori",
     "esborrany": "Esborrany · no visible",
     "previsualitzacio": "Previsualització",

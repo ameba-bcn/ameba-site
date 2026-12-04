@@ -13,6 +13,7 @@ import {
   sortByProperty,
   sortSizes,
   isDateExpired,
+  getExpiryTime,
 } from "./utils";
 
 vi.mock("react-toastify", () => ({
@@ -240,6 +241,17 @@ describe("isDateExpired", () => {
 
   it("returns false for future date", () => {
     expect(isDateExpired("01/01/2099")).toBe(false);
+  });
+});
+
+describe("getExpiryTime", () => {
+  it("returns null for missing or unparseable input", () => {
+    expect(getExpiryTime(null)).toBeNull();
+    expect(getExpiryTime("not a date")).toBeNull();
+  });
+
+  it("parses DD/MM/YYYY", () => {
+    expect(getExpiryTime("18/06/2027")).toBe(new Date(2027, 5, 18).getTime());
   });
 });
 

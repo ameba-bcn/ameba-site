@@ -4,16 +4,9 @@ import { useTranslation } from "react-i18next";
 import "./ImageLoader.style.css";
 import Icon from "../ui/Icon";
 import Tooltip from "../tooltip/Tooltip";
+import { UPLOAD_REQUEST_BUDGET, compressImage } from "../../utils/imageCompression";
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif"];
-
-const fileToDataURL = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
 
 const ImageLoader = (props) => {
   const {
@@ -28,6 +21,8 @@ const ImageLoader = (props) => {
   const replaceInputRef = useRef(null);
   const replaceIndexRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
+  const fileToDataURL = (file) =>
+    compressImage(file, Math.floor(UPLOAD_REQUEST_BUDGET / maxNumber));
 
   const acceptedFiles = (fileList) =>
     Array.from(fileList).filter((file) => ACCEPTED_IMAGE_TYPES.includes(file.type));

@@ -286,3 +286,12 @@ export function getExpiryYear(expiringMembershipDate) {
   const year = Number(expiringMembershipDate.split("/")[2]);
   return Number.isNaN(year) ? null : year;
 }
+
+// Same "DD/MM/YYYY" format as above. Returns a timestamp to sort by, or null
+// when the date is missing or unparseable.
+export function getExpiryTime(expiringMembershipDate) {
+  if (!expiringMembershipDate) return null;
+  const [day, month, year] = expiringMembershipDate.split("/").map(Number);
+  const time = new Date(year, month - 1, day).getTime();
+  return Number.isNaN(time) ? null : time;
+}
