@@ -129,7 +129,7 @@
 }
 
 .compte-input:focus {
-  border-color: var(--color-rojo);
+  border-color: var(--color-naranja);
 }
 
 .compte-input[readonly],

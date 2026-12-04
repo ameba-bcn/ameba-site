@@ -607,9 +607,13 @@
     "preview": "Mode previsualització",
     "aplica": "Aplica"
   },
+  "toast": {
+    "success": "Fet!",
+    "member-updated": "Dades de soci actualitzades."
+  },
   "errors": {
     "stripe": "Hi ha hagut un error amb el sistema de pagament. Contacta amb info@ameba.cat",
-    "general": "Algo no ha anat bé...",
+    "general": "Alguna cosa no ha anat bé...",
     "contacta": "Contacta amb ",
     "linkBuit1": "La ruta no es correcte.",
     "linkBuit2": "No podem mostrarte res 🤷‍♂️",

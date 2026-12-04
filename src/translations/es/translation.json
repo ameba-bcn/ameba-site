@@ -607,6 +607,10 @@
     "preview": "Modo previsualización",
     "aplica": "Aplicar"
   },
+  "toast": {
+    "success": "¡Hecho!",
+    "member-updated": "Datos de socio actualizados."
+  },
   "errors": {
     "stripe": "Ha habido un error con el sistema de pago. Contacta con info@ameba.cat",
     "general": "Algo no ha ido bien...",

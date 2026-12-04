@@ -1,5 +1,6 @@
 import React from "react";
 import { toast } from "react-toastify";
+import i18next from "../i18next";
 
 export function getIDValuesFromArrayObj(ObjectArray = []) {
   let resultArray = [];
@@ -205,9 +206,9 @@ export default function notificationToast(text = "", type = "success") {
   const finalMessage = () => {
     if (text === "") {
       if (type === "error") {
-        return "Oops! Something went wrong. Please try again later.";
+        return i18next.t("errors.general");
       }
-      return "Tutto bene!";
+      return i18next.t("toast.success");
     }
     return text;
   };
