@@ -9,6 +9,7 @@ import CardGrid from "../../components/ui/CardGrid";
 import AmebaCard from "../../components/ui/AmebaCard";
 import FilterBar from "../../components/ui/FilterBar";
 import LoadMoreButton from "../../components/ui/LoadMoreButton";
+import { getExpiryTime } from "../../utils/utils";
 import "./SocisDirectory.css";
 
 const PAGE_SIZE = 16;
@@ -23,8 +24,17 @@ function SocisDirectory() {
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+  // Latest expiry first, so projects slide down as their membership nears its
+  // end. Projects without a valid date go last.
   const activeProjects = useMemo(
-    () => member_projects.filter((p) => !!p.is_active),
+    () =>
+      member_projects
+        .filter((p) => !!p.is_active)
+        .sort(
+          (a, b) =>
+            (getExpiryTime(b.expires) ?? 0) -
+            (getExpiryTime(a.expires) ?? 0),
+        ),
     [member_projects],
   );
 

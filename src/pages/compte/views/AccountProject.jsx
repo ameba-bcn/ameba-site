@@ -9,6 +9,11 @@ import { iframesValidation, urlValidation } from "../../../utils/validations";
 import { sanitizeHTML, sanitizeEmbed } from "../../../utils/sanitize";
 import { ERROR } from "../../../utils/constants";
 import notificationToast from "../../../utils/utils";
+import {
+  UPLOAD_REQUEST_BUDGET,
+  compressImage,
+  dataURLsLength,
+} from "../../../utils/imageCompression";
 import "./AccountProject.css";
 
 const CURATED_TAGS = [
@@ -24,13 +29,9 @@ const CURATED_TAGS = [
 const MAX_IMAGES = 6;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif"];
 
-const fileToDataURL = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+const MAX_IMAGE_LENGTH = Math.floor(UPLOAD_REQUEST_BUDGET / MAX_IMAGES);
+
+const fileToDataURL = (file) => compressImage(file, MAX_IMAGE_LENGTH);
 
 function AccountProject({ isMembershipExpired }) {
   const [t] = useTranslation("translation");
@@ -113,17 +114,21 @@ function AccountProject({ isMembershipExpired }) {
     const files = acceptedImageFiles(fileList);
     if (!files.length) return;
     const room = Math.max(0, MAX_IMAGES - images.length);
-    Promise.all(files.slice(0, room).map(fileToDataURL)).then((dataUrls) => {
-      setImages((prev) => [...prev, ...dataUrls.map((image) => ({ image }))]);
-    });
+    Promise.all(files.slice(0, room).map(fileToDataURL))
+      .then((dataUrls) => {
+        setImages((prev) => [...prev, ...dataUrls.map((image) => ({ image }))]);
+      })
+      .catch(() => notificationToast(t("compte.imatge-invalida"), "error"));
   };
 
   const replaceImageFile = (file) => {
     if (!file || !ACCEPTED_IMAGE_TYPES.includes(file.type)) return;
     const index = replaceIndexRef.current;
-    fileToDataURL(file).then((image) => {
-      setImages((prev) => prev.map((img, i) => (i === index ? { image } : img)));
-    });
+    fileToDataURL(file)
+      .then((image) => {
+        setImages((prev) => prev.map((img, i) => (i === index ? { image } : img)));
+      })
+      .catch(() => notificationToast(t("compte.imatge-invalida"), "error"));
   };
 
   const handleImageRemove = (index) => {
@@ -165,6 +170,12 @@ function AccountProject({ isMembershipExpired }) {
       return;
     }
 
+    const uploadImages = images.map((img) => img.image);
+    if (dataURLsLength(uploadImages) > UPLOAD_REQUEST_BUDGET) {
+      setMessage(t("compte.imatges-massa-grans"));
+      return;
+    }
+
     setSaving(true);
     authService
       .updateMemberProject({
@@ -172,7 +183,7 @@ function AccountProject({ isMembershipExpired }) {
         description,
         tags,
         upload_media_urls: mediaLinks.filter((link) => link.length > 0),
-        upload_images: images.map((img) => img.image),
+        upload_images: uploadImages,
         public: isPublic,
       })
       .then((data) => {

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import AuthService from "../store/services/auth.service";
 import notificationToast from "../utils/utils";
+import i18next from "../i18next";
 import useProfileStore from "./useProfileStore";
 import useCartStore from "./useCartStore";
 import { safeLocalStorage } from "../utils/safeStorage";
@@ -125,7 +126,7 @@ const useAuthStore = create((set) => ({
     ).then(
       (response) => {
         set({ user_member_data: response });
-        notificationToast("Update data member success", "success");
+        notificationToast(i18next.t("toast.member-updated"), "success");
       },
       (error) => {
         const message = error.response?.data.detail;

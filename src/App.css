@@ -107,6 +107,13 @@
   outline-offset: 2px;
 }
 
+/* Browsers match :focus-visible on text fields even on mouse click, and the red
+   ring reads as a validation error while typing. Text fields already mark focus
+   with an orange border, so they skip the ring. */
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible {
+  outline: none;
+}
+
 @keyframes rotation {
   from { transform: rotate(0deg); }
   to { transform: rotate(359deg); }
@@ -154,13 +161,16 @@
 }
 
 .app .toast-black-background {
+  /* react-toastify 11 fixes each toast at 320px; let it fill the container */
+  --toastify-toast-width: 100%;
   background-color: var(--color-negro) !important;
   display: flex;
   flex-direction: row;
   justify-content: center;
 }
 
-.app .Toastify__toast-body { margin: 0 auto; }
+/* v11 renders the content straight inside the toast (no __toast-body) */
+.app .toast-black-background .toast-box { flex: 1; }
 
 .app .Toastify__toast-container { width: 70% !important; }
 

@@ -29,6 +29,8 @@
     "substitueix": "Cambia",
     "elimina": "Elimina",
     "imatges-hint": "JPG o PNG. La primera imagen es la del directorio.",
+    "imatge-invalida": "No se ha podido leer la imagen. Prueba con otro archivo JPG o PNG.",
+    "imatges-massa-grans": "Las imágenes pesan demasiado para guardarlas juntas. Quita alguna o usa archivos más pequeños.",
     "publicat-al-directori": "Publicado en el directorio",
     "esborrany": "Borrador · no visible",
     "previsualitzacio": "Previsualización",
@@ -606,6 +608,10 @@
     "edit": "Modo edición",
     "preview": "Modo previsualización",
     "aplica": "Aplicar"
+  },
+  "toast": {
+    "success": "¡Hecho!",
+    "member-updated": "Datos de socio actualizados."
   },
   "errors": {
     "stripe": "Ha habido un error con el sistema de pago. Contacta con info@ameba.cat",

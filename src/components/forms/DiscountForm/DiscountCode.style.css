@@ -42,7 +42,7 @@
 }
 
 .discount-code__input:focus {
-  border-color: var(--color-rojo);
+  border-color: var(--color-naranja);
 }
 
 .discount-code__confirmation {

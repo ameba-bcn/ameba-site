@@ -29,6 +29,8 @@
     "substitueix": "Canvia",
     "elimina": "Elimina",
     "imatges-hint": "JPG o PNG. La primera imatge és la del directori.",
+    "imatge-invalida": "No s'ha pogut llegir la imatge. Prova amb un altre fitxer JPG o PNG.",
+    "imatges-massa-grans": "Les imatges pesen massa per desar-les juntes. Treu-ne alguna o fes servir fitxers més petits.",
     "publicat-al-directori": "Publicat al directori",
     "esborrany": "Esborrany · no visible",
     "previsualitzacio": "Previsualització",
@@ -607,9 +609,13 @@
     "preview": "Mode previsualització",
     "aplica": "Aplica"
   },
+  "toast": {
+    "success": "Fet!",
+    "member-updated": "Dades de soci actualitzades."
+  },
   "errors": {
     "stripe": "Hi ha hagut un error amb el sistema de pagament. Contacta amb info@ameba.cat",
-    "general": "Algo no ha anat bé...",
+    "general": "Alguna cosa no ha anat bé...",
     "contacta": "Contacta amb ",
     "linkBuit1": "La ruta no es correcte.",
     "linkBuit2": "No podem mostrarte res 🤷‍♂️",
