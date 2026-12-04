@@ -49,7 +49,8 @@ export default defineConfig(({ command }) => {
       open: true,
       proxy: {
         '/api': {
-          target: 'http://localhost:8000',
+          // API_PROXY_TARGET=https://dev.ameba.cat to develop against dev
+          target: process.env.API_PROXY_TARGET || 'http://localhost:8000',
           changeOrigin: true,
         },
       },

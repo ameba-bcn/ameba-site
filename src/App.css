@@ -161,13 +161,16 @@
 }
 
 .app .toast-black-background {
+  /* react-toastify 11 fixes each toast at 320px; let it fill the container */
+  --toastify-toast-width: 100%;
   background-color: var(--color-negro) !important;
   display: flex;
   flex-direction: row;
   justify-content: center;
 }
 
-.app .Toastify__toast-body { margin: 0 auto; }
+/* v11 renders the content straight inside the toast (no __toast-body) */
+.app .toast-black-background .toast-box { flex: 1; }
 
 .app .Toastify__toast-container { width: 70% !important; }
 

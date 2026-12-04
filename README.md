@@ -17,6 +17,10 @@ Copia `.env.example` a `.env.local` y rellena los valores (`VITE_API_HOST`, `VIT
 
 Arranca el dev server de Vite en [http://localhost:3000](http://localhost:3000), con proxy de `/api` hacia el backend en el puerto 8000.
 
+### `npm run start:dev-api`
+
+Igual que `npm start`, pero el proxy de `/api` apunta a `https://dev.ameba.cat`, para desarrollar con datos reales sin levantar el backend local. Solo afecta al dev server: el build de producción no usa el proxy.
+
 ### `npm test`
 
 Lanza Vitest en modo watch. También:
