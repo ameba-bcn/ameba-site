@@ -237,6 +237,7 @@
   },
   "footer": {
     "drets": "Todos los derechos reservados",
+    "signature": "Desarrollado por",
     "colab": "Con la colaboración de",
     "nav-label": "Enlaces del pie de página",
     "newsletter": "NEWSLETTER",

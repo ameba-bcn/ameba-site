@@ -1,0 +1,88 @@
+/* "By object Object" signature — inherits font-size and colour from its parent. */
+.oo-firma,
+.oo-firma:hover,
+.oo-firma:focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.oo-firma * {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-sizing: content-box;
+}
+
+.oo-firma svg {
+  display: block;
+  flex: none;
+  height: 1.25em;
+  max-width: none;
+  fill: currentColor;
+}
+
+.oo-firma .oo-mk {
+  display: inline-flex;
+  align-items: center;
+}
+
+.oo-firma .oo-lb {
+  width: 0.3134em;
+}
+
+.oo-firma .oo-rb {
+  width: 0.3034em;
+}
+
+.oo-firma .oo-oo {
+  width: 1.7395em;
+}
+
+.oo-firma .oo-short {
+  display: block;
+  overflow: hidden;
+  width: 1.7395em;
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.25s;
+}
+
+.oo-firma .oo-full {
+  display: block;
+  overflow: hidden;
+  width: 0;
+  opacity: 0;
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.25s 0.1s;
+}
+
+.oo-firma .oo-full svg {
+  height: 1.2em;
+  width: 6.5472em;
+  padding: 0 0.24em;
+}
+
+.oo-firma:hover .oo-short,
+.oo-firma:focus-visible .oo-short {
+  width: 0;
+  opacity: 0;
+}
+
+.oo-firma:hover .oo-full,
+.oo-firma:focus-visible .oo-full {
+  width: 7.0272em;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oo-firma * {
+    transition: none !important;
+  }
+}
