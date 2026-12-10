@@ -238,6 +238,16 @@
   color: rgba(242, 227, 201, 0.62);
 }
 
+/* Signature reads as part of the copyright line: same tone, brand colour on hover. */
+.ameba-footer__credits .oo-firma {
+  color: inherit;
+}
+
+.ameba-footer__credits .oo-firma:hover,
+.ameba-footer__credits .oo-firma:focus-visible {
+  color: var(--color-naranja);
+}
+
 .ameba-footer__collab {
   display: flex;
   align-items: center;

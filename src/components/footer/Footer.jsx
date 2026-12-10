@@ -10,6 +10,7 @@ import useDataStore from "../../stores/useDataStore";
 import profileServices from "../../store/services/profile.services";
 import { AMEBA_EMAIL } from "../../utils/constants";
 import useVinylScratch from "./useVinylScratch";
+import ObjectObjectSignature from "./ObjectObjectSignature";
 import "./Footer.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -165,8 +166,9 @@ export default function Footer() {
       </div>
 
       <div className="ameba-footer__bottom">
-        <span>
-          AMEBA {new Date().getFullYear()} © · {t("footer.drets")}
+        <span className="ameba-footer__credits">
+          AMEBA {new Date().getFullYear()} © · {t("footer.drets")} ·{" "}
+          <ObjectObjectSignature label={t("footer.signature")} />
         </span>
         <div
           className={`ameba-footer__collab${activeCollaborators.length === 1 ? " ameba-footer__collab--single" : ""}`}
