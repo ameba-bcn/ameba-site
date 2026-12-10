@@ -52,8 +52,13 @@ describe("revamp smoke", () => {
   it("renders footer link columns and dynamic year", () => {
     renderWithProviders(<Footer />);
     expect(
-      screen.getByText(`AMEBA ${new Date().getFullYear()} © · Tots els drets reservats`),
+      screen.getByText(
+        new RegExp(`AMEBA ${new Date().getFullYear()} © · Tots els drets reservats`),
+      ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Desenvolupat per object Object" }),
+    ).toHaveAttribute("href", "https://www.objectobject.net");
     expect(screen.getByText("Agenda")).toBeInTheDocument();
     expect(screen.getByText("Arxiu")).toBeInTheDocument();
     expect(
