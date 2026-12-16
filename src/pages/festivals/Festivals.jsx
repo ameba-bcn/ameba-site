@@ -51,7 +51,7 @@ function Festivals() {
 
   usePageEnter(rootRef, "festivals");
 
-  // §2.2 — dots row above the featured band, just before its mask opens.
+  // Dots row above the featured band, just before its mask opens.
   useGsapContext(
     () => {
       const dots = gsap.utils.toArray(
@@ -83,7 +83,7 @@ function Festivals() {
   const activeYear = searchParams.get("any");
   const activeType = searchParams.get("tipus");
 
-  // §2.3 "Aplicar filtre → FLIP" — capture card positions synchronously
+  // Aplicar filtre → FLIP — capture card positions synchronously
   // before the filter changes the result set, apply the transition once
   // React has re-rendered.
   const captureFlip = () => {

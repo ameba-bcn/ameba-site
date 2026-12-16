@@ -45,7 +45,7 @@ export default function LabCalendar({
     setMonth((m) => new Date(year, m.getMonth(), 1));
   };
 
-  // §7 Lab calendar: cells stagger in on first mount, and slide out/in
+  // Lab calendar: cells stagger in on first mount, and slide out/in
   // from the direction of travel whenever the month changes.
   useGsapContext(() => {
     const days = gsap.utils.toArray(".lab-calendar__day", gridRef.current);
@@ -68,7 +68,7 @@ export default function LabCalendar({
       },
     );
 
-    // §3.1 — today's dot: pops in, then a very soft continuous pulse.
+    // Today's dot: pops in, then a very soft continuous pulse.
     const todayDot = gridRef.current.querySelector(".lab-calendar__today-dot");
     if (todayDot) {
       gsap.fromTo(

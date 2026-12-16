@@ -5,7 +5,7 @@ import { gsap, isTestEnv } from "../utils/gsapSetup";
 /**
  * Runs `effect` inside a `gsap.context()` scoped to a ref, and reverts it
  * (killing tweens/ScrollTriggers/SplitText instances created inside) on
- * cleanup — the pattern from GSAP_ANIMATIONS.md's Setup section.
+ * cleanup.
  * `effect` receives the context so it can register `.add()`ed functions
  * (e.g. a drawer open/close timeline) for the caller to invoke later —
  * including from async work (e.g. inside a requestAnimationFrame), where

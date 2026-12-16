@@ -171,7 +171,7 @@ const CardViewButton = ({
   }
 
   if (type === "PRODUCTE") {
-    // §4.2 — press feedback on the wrapper (scale 0.96 on pointerdown,
+    // Press feedback on the wrapper (scale 0.96 on pointerdown,
     // back with power2.out); the flying-to-cart animation itself lives
     // in ProductePage.jsx's handleAddClick (pulses the header cart icon).
     const press = (e) => {

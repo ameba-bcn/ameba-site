@@ -33,7 +33,7 @@ export default function AmebaCard({
   const badgeRef = useRef(null);
   const highlightRef = useRef(null);
 
-  // §2.4/§4.1 card hover — desktop only in practice (no mouseenter on touch).
+  // Card hover — desktop only in practice (no mouseenter on touch).
   const handleEnter = () => {
     if (prefersReducedMotion()) return;
     gsap.to(imageRef.current, { scale: 1.06, duration: 0.3, ease: "power2.out", overwrite: "auto" });

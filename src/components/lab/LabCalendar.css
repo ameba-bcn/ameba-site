@@ -66,7 +66,7 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* §3.1 "Hover de cel·la" — plain background/color swap, no movement:
+/* Hover de cel·la — plain background/color swap, no movement:
    it's a data grid, not a decorative element. */
 .lab-calendar__day:hover {
   background-color: var(--color-negro);

@@ -1,0 +1,27 @@
+.member-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.member-price__original {
+  opacity: 0.6;
+  font-size: 0.85em;
+}
+
+.member-price__final {
+  font-weight: 700;
+}
+
+.member-price__tag {
+  align-self: center;
+  background-color: var(--section-lab);
+  color: var(--color-negro);
+  font-family: var(--font-display);
+  font-size: 0.75em;
+  line-height: 1;
+  padding: 4px 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

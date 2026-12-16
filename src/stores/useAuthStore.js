@@ -5,6 +5,7 @@ import i18next from "../i18next";
 import useProfileStore from "./useProfileStore";
 import useCartStore from "./useCartStore";
 import { safeLocalStorage } from "../utils/safeStorage";
+import { setAuthHeader } from "../axios";
 
 const access = safeLocalStorage.getItem("access");
 const refresh = safeLocalStorage.getItem("refresh");
@@ -73,6 +74,7 @@ const useAuthStore = create((set) => ({
         localStorage.removeItem("access");
         localStorage.removeItem("refresh");
         localStorage.removeItem("cart_id");
+        setAuthHeader(null);
         set({ isLoggedIn: false, user: null });
         return Promise.reject(new Error(message || "Token validation failed"));
       },

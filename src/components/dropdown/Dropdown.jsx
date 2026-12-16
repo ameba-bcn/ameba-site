@@ -3,7 +3,7 @@ import useOutsideClick from "../../hooks/use-outside-click";
 import { gsap, prefersReducedMotion, isTestEnv } from "../../utils/gsapSetup";
 import "./Dropdown.css";
 
-// §2.3 "Obertura del dropdown" — kept mounted a beat longer on close so
+// Obertura del dropdown — kept mounted a beat longer on close so
 // the clipPath collapse can play; tests/reduced-motion skip straight to
 // mount/unmount with no animation, same as everywhere else in the app.
 const Dropdown = ({

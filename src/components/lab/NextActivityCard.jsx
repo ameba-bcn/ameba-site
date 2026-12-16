@@ -1,7 +1,8 @@
 import React, { useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { formatPrice, priceMayDiscount, formatISODateToDate, formatDateToHour } from "../../utils/utils";
+import { formatISODateToDate, formatDateToHour } from "../../utils/utils";
+import MemberPrice from "../ui/MemberPrice";
 import { gsap, prefersReducedMotion } from "../../utils/gsapSetup";
 import useGsapContext from "../../hooks/use-gsap-context";
 import "./NextActivityCard.css";
@@ -11,7 +12,7 @@ export default function NextActivityCard({ activity }) {
   const rootRef = useRef(null);
   const emptyRef = useRef(null);
 
-  // §3.2 — box entrance (clipPath open + content slide up), empty state
+  // Box entrance (clipPath open + content slide up), empty state
   // just fades in (no movement — it shouldn't call attention to itself).
   useGsapContext(() => {
     const root = rootRef.current;
@@ -63,7 +64,7 @@ export default function NextActivityCard({ activity }) {
         <div className="next-activity-card__row">
           {price === 0
             ? t("events.button.gratis").toUpperCase()
-            : priceMayDiscount(formatPrice(price), discount, null, t("form.descompte"))}
+            : <MemberPrice price={price} discount={discount} />}
         </div>
         {address && <div className="next-activity-card__row">{address}</div>}
       </div>

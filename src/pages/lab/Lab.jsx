@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import useDataStore from "../../stores/useDataStore";
 import { selectLabActivities, selectFestivals } from "../../selectors/festivals";
 import {
-  formatPrice,
-  priceMayDiscount,
   sortByDate,
   formatISODateToDate,
   formatDateToHour,
@@ -22,6 +20,7 @@ import LoadMoreButton from "../../components/ui/LoadMoreButton";
 import LabCalendar from "../../components/lab/LabCalendar";
 import InstitutionalSupport from "../../components/ui/InstitutionalSupport";
 import NextActivityCard from "../../components/lab/NextActivityCard";
+import MemberPrice from "../../components/ui/MemberPrice";
 import {
   activityDateSet,
   titlesByDate,
@@ -49,7 +48,7 @@ function Lab() {
 
   const activeType = searchParams.get("tipus");
 
-  // §7 "Filtres (Lab/Festivals)" — FLIP the card grid whenever a filter
+  // Filtres (Lab/Festivals) — FLIP the card grid whenever a filter
   // (type or calendar day) changes the result set. Capture state
   // synchronously in the click handlers below, apply it here once React
   // has re-rendered the new set.
@@ -171,12 +170,7 @@ function Lab() {
         a.price === 0
           ? t("events.button.gratis").toUpperCase()
           : a.price
-            ? priceMayDiscount(
-                formatPrice(a.price),
-                a.discount,
-                null,
-                t("form.descompte"),
-              )
+            ? <MemberPrice price={a.price} discount={a.discount} />
             : null
       }
       meta={a.address}

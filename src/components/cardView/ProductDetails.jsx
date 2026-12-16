@@ -24,7 +24,7 @@ const ProductDetails = ({
     }
   }, [sizes]);
 
-  // §4.4 "El requadre actiu es mou entre opcions amb Flip" — one
+  // El requadre actiu es mou entre opcions amb Flip — one
   // highlight box that travels to sit behind whichever size is active.
   const captureFlip = () => {
     if (prefersReducedMotion() || isTestEnv() || !highlightRef.current) return;

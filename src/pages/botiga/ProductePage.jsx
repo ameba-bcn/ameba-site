@@ -119,7 +119,7 @@ function ProductePage() {
         progress: undefined,
         className: "toast-black-background",
       });
-      // §4.2 — the cart icon pulses as feedback; it's conditionally
+      // The cart icon pulses as feedback; it's conditionally
       // mounted only once the cart has items, so it may not exist yet.
       if (!prefersReducedMotion()) {
         const cartIcon = document.querySelector(".cartIconMenu");

@@ -2,7 +2,7 @@ import { gsap, DESKTOP_QUERY, prefersReducedMotion } from "../utils/gsapSetup";
 import useGsapContext from "./use-gsap-context";
 
 /**
- * GSAP_ANIMATIONS_VISTES.md §A-C — shared "page enter" for Associació,
+ * Shared "page enter" for Associació,
  * Festivals, Lab and Shop: identical gesture across all four, only the
  * section color (via `.page-layout--{sectionClass}`) changes.
  *
@@ -121,7 +121,7 @@ export default function usePageEnter(rootRef, sectionClass) {
           });
         }
 
-        // C — hero parallax, desktop only (no scrub/pins on mobile per §8)
+        // Hero parallax, desktop only (no scrub/pins on mobile)
         gsap.matchMedia().add(DESKTOP_QUERY, () => {
           if (image && heroSection) {
             gsap.to(image, {
