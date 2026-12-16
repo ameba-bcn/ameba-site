@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import axiosInstance from "../../axios";
 import { API_URL } from "../../utils/constants";
-import { formatDateToHour } from "../../utils/utils";
 import { safeLocalStorage } from "../../utils/safeStorage";
 import { sanitizeHTML } from "../../utils/sanitize";
 import { formatDayLine } from "../../utils/eventDateLabels";
@@ -14,7 +13,8 @@ import useProfileStore from "../../stores/useProfileStore";
 import PageLayout from "../../components/layout/PageLayout/PageLayout";
 import PageMeta from "../../components/seo/PageMeta";
 import DotsRow from "../../components/ui/DotsRow";
-import MemberPrice from "../../components/ui/MemberPrice";
+import MemberPrice, { discountedPrice } from "../../components/ui/MemberPrice";
+import { formatPrice, formatDateToHour } from "../../utils/utils";
 import CardViewButton from "../../components/cardView/CardViewButton";
 import CartToast from "../../components/toast/CartToast";
 import "./LabDetail.css";
@@ -65,6 +65,16 @@ function LabDetail() {
   // The API only returns a discount for users it applies to; the isLogged
   // guard just avoids showing a stale one right after a logout.
   const discount = isLogged ? Number(event?.discount) || 0 : 0;
+  // Public, user-independent discount members get (API `member_discount`).
+  // Shown to guests and non-member users as an incentive to join, only
+  // when they don't already get a discount of their own.
+  const memberDiscount = Number(event?.member_discount) || 0;
+  const hasPrice = parseFloat(event?.price) > 0 && !event?.cancelled;
+  const showMemberTeaser =
+    hasPrice && !isMember && discount === 0 && memberDiscount > 0;
+  const memberPrice = showMemberTeaser
+    ? formatPrice(discountedPrice(event.price, memberDiscount))
+    : null;
   const hero = event?.images?.[0];
   const portrait = event?.images?.[1];
   const description = event?.description ? sanitizeHTML(event.description) : "";
@@ -174,6 +184,15 @@ function LabDetail() {
                     <dd>{entrada}</dd>
                   </div>
                 )}
+                {showMemberTeaser && (
+                  <div>
+                    <dt>{t("lab.preu-socis")}:</dt>
+                    <dd>
+                      {memberPrice}{" "}
+                      <span className="member-price__tag">-{memberDiscount}%</span>
+                    </dd>
+                  </div>
+                )}
               </dl>
 
               <div className="lab-detail__cta lab-detail__cta--hero">
@@ -205,7 +224,22 @@ function LabDetail() {
           ) : (
             !isMember && (
               <section className="lab-detail__promo">
-                <p>{t("lab.promo-text")}</p>
+                <p>
+                  {showMemberTeaser
+                    ? t("lab.promo-text-descompte", {
+                        price: memberPrice,
+                        discount: memberDiscount,
+                      })
+                    : t("lab.promo-text")}
+                  {showMemberTeaser && !isLogged && (
+                    <>
+                      {" "}
+                      <Link to="/inicia-sessio" className="lab-detail__login-link">
+                        {t("lab.ja-ets-soci")}
+                      </Link>
+                    </>
+                  )}
+                </p>
                 <Link to="/associacio/nou-soci" className="lab-detail__badge">
                   {t("footer.hazte-socio")}
                 </Link>
