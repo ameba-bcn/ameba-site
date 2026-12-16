@@ -291,3 +291,9 @@
     aspect-ratio: 4 / 3;
   }
 }
+
+.lab-detail__login-link {
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
