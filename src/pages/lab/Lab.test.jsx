@@ -17,6 +17,7 @@ const activity = (overrides) => ({
   type: overrides.type,
   datetime: overrides.datetime,
   price: overrides.price ?? 0,
+  discount: overrides.discount ?? 0,
   images: ["/img/a.jpg"],
   address: "Centre Cultural Albareda",
 });
@@ -64,5 +65,19 @@ describe("Lab", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /borrar filtres/i }));
     expect(screen.getByText("Xerrada DJ")).toBeInTheDocument();
+  });
+
+  it("shows the member price on cards the API returns a discount for", () => {
+    useDataStore.setState({
+      agenda: [
+        activity({ id: 4, name: "Taller amb descompte", type: "taller", datetime: "2099-01-10T19:00:00Z", price: "20.00", discount: 25 }),
+      ],
+      isEventsLoading: false,
+    });
+    const { container } = renderWithProviders(<Lab />, { route: "/lab" });
+
+    const finals = [...container.querySelectorAll(".member-price__final")].map((n) => n.textContent);
+    expect(finals).toContain("15€");
+    expect(screen.getAllByText(/-25%/).length).toBeGreaterThan(0);
   });
 });

@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import axiosInstance from "../../axios";
 import { API_URL } from "../../utils/constants";
-import { formatPrice, formatDateToHour } from "../../utils/utils";
+import { formatDateToHour } from "../../utils/utils";
+import { safeLocalStorage } from "../../utils/safeStorage";
 import { sanitizeHTML } from "../../utils/sanitize";
 import { formatDayLine } from "../../utils/eventDateLabels";
 import { buildEventJsonLd } from "../../utils/eventJsonLd";
@@ -13,6 +14,7 @@ import useProfileStore from "../../stores/useProfileStore";
 import PageLayout from "../../components/layout/PageLayout/PageLayout";
 import PageMeta from "../../components/seo/PageMeta";
 import DotsRow from "../../components/ui/DotsRow";
+import MemberPrice from "../../components/ui/MemberPrice";
 import CardViewButton from "../../components/cardView/CardViewButton";
 import CartToast from "../../components/toast/CartToast";
 import "./LabDetail.css";
@@ -26,23 +28,43 @@ function LabDetail() {
   const { user_profile = "" } = useProfileStore();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Whether the event was fetched with a session: its `discount` is personal.
+  const fetchedAuthenticated = useRef(false);
+
+  const fetchEvent = () => {
+    fetchedAuthenticated.current = !!safeLocalStorage.getItem("access");
+    return axiosInstance
+      .get(`${API_URL}events/${id}/`)
+      .then((res) => setEvent(res.data));
+  };
 
   useEffect(() => {
     setLoading(true);
     setEvent(null);
-    axiosInstance
-      .get(`${API_URL}events/${id}/`)
-      .then((res) => setEvent(res.data))
+    fetchEvent()
       .catch((err) => console.warn("ERROR: ", err))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Session changed after the event loaded (login, failed token refresh):
+  // reload it in place so a member sees their discount without a reload.
+  useEffect(() => {
+    if (!user_profile) return;
+    const isAuthenticated = user_profile !== "GUEST";
+    if (isAuthenticated !== fetchedAuthenticated.current) {
+      fetchEvent().catch((err) => console.warn("ERROR: ", err));
+    }
+  }, [user_profile]);
 
   const jsonLd = useMemo(() => buildEventJsonLd(event, id, "lab"), [event, id]);
 
   const eventName = event?.header || event?.name || "";
   const eventTitle = event?.name || event?.header || "";
   const isLogged = user_profile === "LOGGED" || user_profile === "MEMBER";
-  const discount = Number(event?.discount) || 0;
+  const isMember = user_profile === "MEMBER";
+  // The API only returns a discount for users it applies to; the isLogged
+  // guard just avoids showing a stale one right after a logout.
+  const discount = isLogged ? Number(event?.discount) || 0 : 0;
   const hero = event?.images?.[0];
   const portrait = event?.images?.[1];
   const description = event?.description ? sanitizeHTML(event.description) : "";
@@ -52,7 +74,7 @@ function LabDetail() {
     : event?.price === 0 || event?.price === "0" || event?.price === "0.00"
       ? t("lab.gratuita")
       : event?.price
-        ? formatPrice(event.price)
+        ? <MemberPrice price={event.price} discount={discount} />
         : null;
 
   const handleAddToCart = () => {
@@ -152,12 +174,6 @@ function LabDetail() {
                     <dd>{entrada}</dd>
                   </div>
                 )}
-                {isLogged && discount > 0 && (
-                  <div>
-                    <dt>{t("lab.descompte")}:</dt>
-                    <dd>-{discount}%</dd>
-                  </div>
-                )}
               </dl>
 
               <div className="lab-detail__cta lab-detail__cta--hero">
@@ -182,12 +198,20 @@ function LabDetail() {
             </div>
           </section>
 
-          <section className="lab-detail__promo">
-            <p>{t("lab.promo-text")}</p>
-            <Link to="/associacio/nou-soci" className="lab-detail__badge">
-              {t("footer.hazte-socio")}
-            </Link>
-          </section>
+          {discount > 0 && !event.cancelled ? (
+            <section className="lab-detail__promo">
+              <p>{t("lab.promo-text-soci", { discount })}</p>
+            </section>
+          ) : (
+            !isMember && (
+              <section className="lab-detail__promo">
+                <p>{t("lab.promo-text")}</p>
+                <Link to="/associacio/nou-soci" className="lab-detail__badge">
+                  {t("footer.hazte-socio")}
+                </Link>
+              </section>
+            )
+          )}
 
           <section
             className={`lab-detail__body${portrait ? "" : " lab-detail__body--no-portrait"}`}

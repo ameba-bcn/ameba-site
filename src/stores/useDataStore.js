@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import DataService from "../store/services/data.service";
 import CloudinaryService from "../store/services/cloudinary.service";
+import { safeLocalStorage } from "../utils/safeStorage";
 
 const useDataStore = create((set) => ({
   // Data
   support: [],
   agenda: [],
+  agendaAuthenticated: false,
   botiga: [],
   membership: [],
   about: {},
@@ -40,8 +42,13 @@ const useDataStore = create((set) => ({
       });
   },
 
-  fetchAgenda: () => {
-    set({ isEventsLoading: true });
+  // `discount` on each event is personal (the API computes it for the user
+  // making the request), so remember whether the agenda was fetched with a
+  // session: App refetches it when that no longer matches (login/logout).
+  // `silent` refetches keep the current list on screen instead of the loader.
+  fetchAgenda: ({ silent = false } = {}) => {
+    if (!silent) set({ isEventsLoading: true });
+    set({ agendaAuthenticated: !!safeLocalStorage.getItem("access") });
     return DataService.agendaAll()
       .then((response) => {
         set({ agenda: response?.data, isEventsLoading: false });

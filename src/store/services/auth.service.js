@@ -1,5 +1,5 @@
 import { API_URL } from "../../utils/constants";
-import axiosInstance from "./../../axios";
+import axiosInstance, { setAuthHeader } from "./../../axios";
 
 const register = (registerData) => {
   return axiosInstance.post(API_URL + "users/", registerData);
@@ -13,6 +13,7 @@ const validateLocalToken = (refreshToken) => {
     .then((response) => {
       if (response?.data.access) {
         localStorage.setItem("access", response?.data.access);
+        setAuthHeader(response?.data.access);
       }
       return response?.data;
     });
@@ -27,6 +28,7 @@ const validateEmail = (token) => {
       if (response?.data?.access) {
         localStorage.setItem("access", response.data.access);
         localStorage.setItem("refresh", response.data.refresh);
+        setAuthHeader(response.data.access);
       }
       return response?.data;
     });
@@ -61,6 +63,7 @@ const login = (email, password) => {
       if (response?.data.access) {
         localStorage.setItem("access", response?.data.access);
         localStorage.setItem("refresh", response?.data.refresh);
+        setAuthHeader(response?.data.access);
       }
       return response?.data;
     });
@@ -157,6 +160,7 @@ const logout = () => {
       localStorage.removeItem("access");
       localStorage.removeItem("refresh");
       localStorage.removeItem("cart_id");
+      setAuthHeader(null);
       document.location.href = "/";
     });
 };

@@ -37,6 +37,7 @@ function clearSession() {
   refreshSubscribers = [];
   localStorage.removeItem("access");
   localStorage.removeItem("refresh");
+  setAuthHeader(null);
 }
 
 axiosInstance.interceptors.response.use(
@@ -165,5 +166,18 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// The default Authorization header is read from storage only once, when this
+// module loads. Whenever the access token changes (login, email activation,
+// token refresh, logout) it must be updated here too, or later requests keep
+// going out anonymous and the API answers without the user's personal data
+// (e.g. member discounts on events).
+export function setAuthHeader(token) {
+  if (token) {
+    axiosInstance.defaults.headers["Authorization"] = `Bearer ${token}`;
+  } else {
+    delete axiosInstance.defaults.headers["Authorization"];
+  }
+}
 
 export default axiosInstance;

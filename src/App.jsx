@@ -129,6 +129,18 @@ function App() {
     fetchMemberProjects();
   }, []);
 
+  // Event discounts depend on who is asking: when the session changes after
+  // the agenda was loaded (login, failed token refresh), load it again so
+  // members see their prices in Lab and Festivals.
+  const userProfile = useProfileStore((state) => state.user_profile);
+  useEffect(() => {
+    if (!userProfile) return;
+    const isAuthenticated = userProfile !== "GUEST";
+    if (isAuthenticated !== useDataStore.getState().agendaAuthenticated) {
+      fetchAgenda({ silent: true });
+    }
+  }, [userProfile]);
+
   return (
     <div className="app">
       <ToastContainer position="bottom-center" />
