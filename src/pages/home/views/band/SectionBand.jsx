@@ -20,7 +20,7 @@ import "./SectionBand.css";
  * de la imagen), "top-right" (esquina superior derecha de la sección)
  * o "bottom-left" (esquina inferior izquierda de la sección).
  *
- * Animations: GSAP_ANIMATIONS.md §4 — this is the reusable "section de
+ * Animations: this is the reusable "section de
  * color" reveal pattern, instantiated once per band by Home.jsx.
  */
 export default function SectionBand({
@@ -89,7 +89,7 @@ export default function SectionBand({
     if (body) tl.to(body, { y: 0, autoAlpha: 1, duration: 0.5 }, "-=0.3");
     if (more) tl.to(more, { rotate: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 0.25);
 
-    // Desktop-only parallax/drift — no scrub or pins on mobile (§8).
+    // Desktop-only parallax/drift — no scrub or pins on mobile.
     gsap.matchMedia().add(DESKTOP_QUERY, () => {
       if (megatitleOuter) {
         gsap.to(megatitleOuter, {

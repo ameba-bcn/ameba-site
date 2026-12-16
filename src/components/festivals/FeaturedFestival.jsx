@@ -4,7 +4,7 @@ import { gsap, DESKTOP_QUERY, prefersReducedMotion } from "../../utils/gsapSetup
 import useGsapContext from "../../hooks/use-gsap-context";
 import "./FeaturedFestival.css";
 
-// §2.1 "Banda d'imatge b/n a tota amplada" — entrance mask + desktop
+// Banda d'imatge b/n a tota amplada — entrance mask + desktop
 // scale/grayscale parallax. Shared by both the real-festival render and
 // the (same class name) image-only placeholder below.
 function useFeaturedFestivalReveal() {

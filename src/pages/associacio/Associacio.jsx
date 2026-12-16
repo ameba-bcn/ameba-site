@@ -159,7 +159,7 @@ function Associacio() {
         return;
       }
 
-      // §1.2 "franja de captació" — background sweep, title split by word
+      // Franja de captació — background sweep, title split by word
       // (it's long), bullets, button.
       if (cta) {
         gsap.set(cta, { scaleX: 0, transformOrigin: "left center" });
@@ -203,7 +203,7 @@ function Associacio() {
           );
       }
 
-      // §1.1 — blobs: circle scale+rotate, char-split title, paragraph.
+      // Blobs: circle scale+rotate, char-split title, paragraph.
       if (blobs.length) {
         gsap.set(blobCircles, {
           scale: 0,
@@ -261,8 +261,8 @@ function Associacio() {
         });
       }
 
-      // §1.3 — black band: three lines revealing tied to scroll on desktop,
-      // plain stagger reveal on mobile (no pin/scrub per §8).
+      // Black band: three lines revealing tied to scroll on desktop,
+      // plain stagger reveal on mobile (no pin/scrub).
       //
       // NOTE: `pin: true` here was tried and dropped — `.associacio__since`
       // bleeds full-bleed via negative margins (see its CSS), and
@@ -329,7 +329,7 @@ function Associacio() {
         });
       }
 
-      // §1.4 — principis: band sweeps in, number + text per principle.
+      // Principis: band sweeps in, number + text per principle.
       if (principisBand) {
         gsap.set(principisBand, { scaleX: 0, transformOrigin: "left center" });
         gsap.set(principisNumbers, { yPercent: 100, scale: 1.3, autoAlpha: 0 });
@@ -379,7 +379,7 @@ function Associacio() {
         });
       }
 
-      // §1.5 — xifres: columns scale up, labels reveal, counters count up.
+      // Xifres: columns scale up, labels reveal, counters count up.
       if (statCols.length) {
         gsap.set(statCols, { scaleY: 0, transformOrigin: "bottom" });
         statLabels.forEach((label) => {
@@ -432,7 +432,7 @@ function Associacio() {
           }, "-=0.4");
       }
 
-      // §1.6 — grups de treball: batch reveal + circle entrance + hover fill.
+      // Grups de treball: batch reveal + circle entrance + hover fill.
       if (grups.length) {
         gsap.set(grups, { y: 24, autoAlpha: 0 });
         gsap.set(grupCircles, { scale: 0, transformOrigin: "center" });

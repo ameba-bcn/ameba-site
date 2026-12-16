@@ -10,7 +10,7 @@ import "./ArxiuBand.css";
 
 const PREVIEW_COUNT = 4;
 
-// §2.5 "Banda de l'arxiu" — teaser band at the bottom of /festivals linking
+// Banda de l'arxiu — teaser band at the bottom of /festivals linking
 // to the redesigned photo archive at /festivals/arxiu, with a fanned
 // preview of the most recent editions' covers (same Cloudinary covers
 // GalleryArxiu itself fetches, cached in useDataStore once loaded).

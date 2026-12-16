@@ -41,7 +41,7 @@ const Hero = () => {
 
     gsap.set(boxes, { scaleX: 0, transformOrigin: "left center" });
     gsap.set(lines, { yPercent: 100 });
-    // §5 "franja de captació" treatment — same red-card pattern reused
+    // Franja de captació treatment — same red-card pattern reused
     // by Associació's own CTA band. Swept open with clip-path rather than
     // scaleX: scaling the box horizontally also squashes the bullets and
     // buttons inside it and snaps them back into shape on the last frame.

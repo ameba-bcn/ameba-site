@@ -3,7 +3,7 @@ import { gsap, prefersReducedMotion } from '../../utils/gsapSetup';
 import useGsapContext from '../../hooks/use-gsap-context';
 import './DateTimeDisplay.css';
 
-// §3.2 "Propera activitat" — only the digit that changes animates
+// Propera activitat — only the digit that changes animates
 // (yPercent reveal inside an overflow-hidden box), never the whole block.
 const DateTimeDisplay = ({ value, type, isDanger }) => {
   const valueRef = useRef(null);

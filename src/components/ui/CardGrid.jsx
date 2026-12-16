@@ -4,7 +4,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from "../../utils/gsapSetup
 import useGsapContext from "../../hooks/use-gsap-context";
 
 /**
- * §7 (home doc) / §2.4-4.1 (internal views doc) "grids de tarjetes" —
+ * Card grid reveal —
  * ScrollTrigger.batch, not one trigger per card. Re-runs whenever the
  * rendered set of cards changes (filter swap, "veure més" append); a
  * WeakSet of already-revealed nodes means only genuinely new cards (new
