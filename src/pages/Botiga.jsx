@@ -9,6 +9,7 @@ import CardGrid from "../components/ui/CardGrid";
 import AmebaCard from "../components/ui/AmebaCard";
 import LoadMoreButton from "../components/ui/LoadMoreButton";
 import Button from "../components/button/Button";
+import YearEndShopBanner from "../components/promo/YearEndShopBanner";
 import { formatPrice } from "../utils/utils";
 import heroImage from "../assets/images/home/home4.jpg";
 import usePageEnter from "../hooks/use-page-enter";
@@ -49,6 +50,7 @@ function Botiga() {
       </SectionHero>
       <hr className="botiga__hr--bleed-right" />
       <DotsRow className="botiga__hero-dots" />
+      <YearEndShopBanner />
 
       {botigaError ? (
         <div className="botiga-shop__state" role="alert">

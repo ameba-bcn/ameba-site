@@ -1,0 +1,507 @@
+/* Fi d'any 2026 · −15 % merch banners (Home + Botiga).
+   Design: "Ameba · Banners fi d'any −15% merch" (desktop 1440, mobile 390). */
+
+/* ── Shared ──────────────────────────────────────────────────────────── */
+
+.year-end-eyebrow,
+.year-end-validity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-cream);
+}
+
+.year-end-eyebrow {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.year-end-validity {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.year-end-square {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.year-end-square--rojo { background-color: var(--color-rojo); }
+.year-end-square--amarillo { background-color: var(--color-amarillo); }
+
+/* Blob wrappers: the SVG fills whatever box the wrapper gets. */
+.year-end-drift,
+.year-end-morph {
+  display: block;
+}
+
+.year-end-drift > svg,
+.year-end-morph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Small blobs float around; the big offer blob slowly "breathes". */
+@keyframes year-end-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  33% { transform: translate(4px, -6px) rotate(6deg); }
+  66% { transform: translate(-4px, 4px) rotate(-5deg); }
+}
+
+@keyframes year-end-morph {
+  0%, 100% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(5deg) scale(1.025); }
+}
+
+.year-end-drift {
+  animation: year-end-drift var(--drift-duration, 8s) ease-in-out
+    var(--drift-delay, 0s) infinite;
+}
+
+.year-end-morph {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  animation: year-end-morph 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-end-drift,
+  .year-end-morph,
+  .year-end-step {
+    animation: none;
+  }
+}
+
+/* ── Home ────────────────────────────────────────────────────────────── */
+
+/* Desktop scales with --u: 1px at a 1440 viewport (the design's frame),
+   proportionally smaller below, capped at 1px above (the 1440
+   composition then sits centred on the full-bleed black band). */
+.year-end-home {
+  --u: min(1px, calc(100vw / 1440));
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-negro);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.year-end-home__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(440 * var(--u));
+  column-gap: calc(100 * var(--u));
+  align-items: center;
+  max-width: 1440px;
+  min-height: calc(600 * var(--u));
+  margin: 0 auto;
+  padding: 0 calc(180 * var(--u)) 0 calc(120 * var(--u));
+  box-sizing: border-box;
+}
+
+.year-end-home__outline {
+  position: absolute;
+  left: calc(-140 * var(--u));
+  bottom: calc(-190 * var(--u));
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(340 * var(--u));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 227, 201, 0.2);
+  pointer-events: none;
+  user-select: none;
+}
+
+.year-end-home__decor {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--s) * var(--u));
+  height: calc(var(--s) * var(--u));
+}
+
+.year-end-home__decor--d1 { --x: 760; --y: 452; --s: 56; --drift-duration: 6s; --drift-delay: -1s; }
+.year-end-home__decor--d2 { --x: 1200; --y: 36; --s: 120; --drift-duration: 9s; --drift-delay: -2s; }
+.year-end-home__decor--d3 { --x: 1338; --y: 172; --s: 90; --drift-duration: 7s; --drift-delay: -4s; }
+.year-end-home__decor--d4 { --x: 1220; --y: 330; --s: 170; --drift-duration: 11s; --drift-delay: -6s; }
+
+.year-end-home__decor--m1,
+.year-end-home__decor--m2,
+.year-end-home__decor--m3 {
+  display: none;
+}
+
+.year-end-home__text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 64px 0;
+}
+
+.year-end-home__text .year-end-eyebrow {
+  font-size: max(18px, calc(26 * var(--u)));
+}
+
+.year-end-home__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 24px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: max(48px, calc(104 * var(--u)));
+  line-height: 0.9;
+  color: var(--color-negro);
+}
+
+.year-end-home__title > span {
+  padding: 0.135em 0.17em 0.04em;
+  background-color: var(--color-cream);
+  /* Each line is one cream box; may spill into the column gap. */
+  white-space: nowrap;
+}
+
+.year-end-home__body {
+  max-width: 540px;
+  margin: 28px 0 0;
+  font-size: max(15px, calc(18 * var(--u)));
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.year-end-home__body strong {
+  font-weight: 700;
+  color: var(--color-amarillo);
+}
+
+.year-end-home__text .year-end-validity {
+  margin-top: 28px;
+}
+
+.year-end-home__offer {
+  position: relative;
+  z-index: 1;
+  width: calc(440 * var(--u));
+  aspect-ratio: 1;
+}
+
+.year-end-home__offer-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 7%;
+  box-sizing: border-box;
+  color: var(--color-negro);
+}
+
+.year-end-home__percent {
+  font-family: var(--font-display);
+  font-size: calc(150 * var(--u));
+  line-height: 0.8;
+}
+
+.year-end-home__scope {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: calc(36 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.hero-button.year-end-home__cta {
+  margin-top: calc(22 * var(--u));
+  font-size: clamp(18px, calc(29 * var(--u)), 1.8rem);
+  box-shadow: 4px 4px 0 var(--color-cream);
+}
+
+.hero-button.year-end-home__cta:hover {
+  box-shadow: 2px 2px 0 var(--color-cream);
+  transform: translate(2px, 2px);
+}
+
+/* Mobile: blob on top, text stacked below. --m is 1px at a 390 viewport. */
+@media screen and (max-width: 760px) {
+  .year-end-home {
+    --m: min(1.4px, calc(100vw / 390));
+  }
+
+  .year-end-home__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: calc(16 * var(--m)) 20px 48px;
+  }
+
+  .year-end-home__outline,
+  .year-end-home__decor--d1,
+  .year-end-home__decor--d2,
+  .year-end-home__decor--d3,
+  .year-end-home__decor--d4 {
+    display: none;
+  }
+
+  .year-end-home__decor--m1,
+  .year-end-home__decor--m2,
+  .year-end-home__decor--m3 {
+    display: block;
+    left: auto;
+    right: auto;
+    top: calc(var(--y) * var(--m));
+    width: calc(var(--s) * var(--m));
+    height: calc(var(--s) * var(--m));
+  }
+
+  .year-end-home__decor--m1 { --y: 6; --s: 52; left: calc(14 * var(--m)); --drift-duration: 9s; --drift-delay: -2s; }
+  .year-end-home__decor--m2 { --y: 34; --s: 40; right: calc(16 * var(--m)); --drift-duration: 7s; --drift-delay: -4s; }
+  .year-end-home__decor--m3 { --y: 290; --s: 72; right: calc(18 * var(--m)); --drift-duration: 11s; --drift-delay: -6s; }
+
+  .year-end-home__offer {
+    order: -1;
+    align-self: center;
+    width: calc(340 * var(--m));
+  }
+
+  .year-end-home__offer-content {
+    padding: 8% 6% 0 0;
+  }
+
+  .year-end-home__percent { font-size: calc(105 * var(--m)); }
+  .year-end-home__scope { font-size: calc(27 * var(--m)); }
+
+  .hero-button.year-end-home__cta {
+    margin-top: 16px;
+    font-size: 1.5rem;
+  }
+
+  .year-end-home__text {
+    padding: 44px 0 0;
+  }
+
+  .year-end-home__text .year-end-eyebrow { font-size: 22px; }
+
+  .year-end-home__title > span {
+    white-space: normal;
+  }
+
+  .year-end-home__title {
+    gap: 6px;
+    margin-top: 18px;
+    font-size: 56px;
+  }
+
+  .year-end-home__body {
+    margin-top: 20px;
+    font-size: 16px;
+  }
+
+  .year-end-home__text .year-end-validity {
+    align-items: flex-start;
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-wrap: balance;
+  }
+}
+
+/* ── Botiga ──────────────────────────────────────────────────────────── */
+
+.year-end-shop {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 320px;
+  margin: 0 0 clamp(24px, 3.5vw, 50px);
+  overflow: hidden;
+  background-color: var(--color-negro);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.year-end-shop__blob-area {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-left: clamp(24px, 2.8vw, 40px);
+}
+
+.year-end-shop__blob {
+  --s: clamp(190px, 18vw, 260px);
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+}
+
+.year-end-shop__percent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4%;
+  box-sizing: border-box;
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 0.37);
+  line-height: 0.8;
+  color: var(--color-negro);
+}
+
+/* Little yellow blob floating off the big one's top-right edge. */
+.year-end-shop__decor {
+  position: absolute;
+  left: 87%;
+  top: -2%;
+  width: 15.4%;
+  height: 15.4%;
+  --drift-duration: 7s;
+  --drift-delay: -3s;
+}
+
+.year-end-shop__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 0 32px clamp(24px, 2.8vw, 40px);
+}
+
+.year-end-shop__title {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 4.7vw, 68px);
+  line-height: 0.92;
+  color: var(--color-cream);
+}
+
+.year-end-shop__body {
+  max-width: 620px;
+  margin: 16px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.year-end-shop__text .year-end-validity { margin-top: 18px; }
+
+/* Column of dots lit one after another, top to bottom, on a loop. */
+.year-end-shop__steps {
+  flex: none;
+  width: clamp(80px, 9.7vw, 140px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.year-end-step {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  animation: year-end-step 4.5s linear infinite;
+}
+
+@keyframes year-end-step {
+  0%, 88.8% { opacity: 0.35; }
+  88.9%, 100% { opacity: 1; }
+}
+
+.year-end-step:nth-child(1) { animation-delay: -4s; }
+.year-end-step:nth-child(2) { animation-delay: -3.5s; }
+.year-end-step:nth-child(3) { animation-delay: -3s; }
+.year-end-step:nth-child(4) { animation-delay: -2.5s; }
+.year-end-step:nth-child(5) { animation-delay: -2s; }
+.year-end-step:nth-child(6) { animation-delay: -1.5s; }
+.year-end-step:nth-child(7) { animation-delay: -1s; }
+.year-end-step:nth-child(8) { animation-delay: -0.5s; }
+.year-end-step:nth-child(9) { animation-delay: 0s; }
+
+.year-end-step--amarillo { background-color: var(--color-amarillo); }
+.year-end-step--naranja { background-color: var(--color-naranja); }
+.year-end-step--cream { background-color: var(--color-cream); }
+.year-end-step--rojo { background-color: var(--color-rojo); }
+
+@media screen and (max-width: 760px) {
+  .year-end-shop {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .year-end-shop__blob-area {
+    justify-content: center;
+    padding: 24px 0 8px;
+  }
+
+  .year-end-shop__blob {
+    --s: 200px;
+  }
+
+  .year-end-shop__decor {
+    left: 86%;
+    top: -3%;
+    width: 18%;
+    height: 18%;
+  }
+
+  .year-end-shop__text {
+    padding: 20px 20px 0;
+  }
+
+  .year-end-shop__text .year-end-eyebrow { font-size: 22px; }
+
+  .year-end-shop__title {
+    margin-top: 12px;
+    font-size: 40px;
+  }
+
+  .year-end-shop__body {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+
+  .year-end-shop__text .year-end-validity {
+    align-items: flex-start;
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-wrap: balance;
+  }
+
+  .year-end-shop__steps {
+    width: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 24px 20px 28px;
+  }
+
+  .year-end-step {
+    width: 12px;
+    height: 12px;
+  }
+}

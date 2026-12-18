@@ -750,5 +750,23 @@
     "buida": "No hay galerías disponibles",
     "no-trobada": "Galería no encontrada",
     "tornar": "Volver al archivo"
+  },
+  "promoFiAny": {
+    "outline": "Comunidad",
+    "eyebrow": "Descuento de fin de año",
+    "percent": "–15 %",
+    "scope": "en todo el merch",
+    "validity": "Válido hasta el 31 de diciembre de 2026",
+    "home": {
+      "title-1": "Cerramos el año",
+      "title-2": "en comunidad",
+      "body": "Hasta el 31 de diciembre, todo el merch tiene un <b>15 % de descuento</b>. Cada compra apoya a la asociación y lo que hacemos: festivales gratuitos, talleres y apoyo al talento local de la ciudad.",
+      "cta": "Ir a la tienda"
+    },
+    "shop": {
+      "title-1": "15 % de descuento",
+      "title-2": "en todo el merch",
+      "body": "Cada compra apoya directamente a la asociación: festivales gratuitos, talleres y apoyo al talento local."
+    }
   }
 }
