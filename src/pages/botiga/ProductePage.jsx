@@ -86,6 +86,13 @@ function ProductePage() {
   const priceLabel =
     product?.price_range || (product?.price ? formatPrice(product.price) : "");
   const discount = product?.discount || 0;
+  // A members' price reads "SOCIS 17.00€"; a discount open to everyone
+  // (e.g. a Christmas campaign) reads "-15% 17.00€". Older API responses
+  // lack the flag, so anything but an explicit false stays a members' price.
+  const discountLabel =
+    product?.discount_members_only === false
+      ? t("botiga.descompte-preu", { pct: discount })
+      : t("botiga.socis-preu");
   const discountedPrice =
     discount && product?.price
       ? formatPrice(Number(product.price) * (1 - discount / 100))
@@ -182,7 +189,7 @@ function ProductePage() {
                   <span className="shop-product__price">{priceLabel}</span>
                   {discountedPrice && (
                     <span className="shop-product__price-pill">
-                      {t("botiga.socis-preu")} {discountedPrice}
+                      {discountLabel} {discountedPrice}
                     </span>
                   )}
                 </div>

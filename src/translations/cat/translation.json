@@ -299,6 +299,7 @@
     "hero-body-1": "Samarretes, tote bags, gorres i altra roba serigrafiada a Barcelona. Cada compra sosté directament l'associació.",
     "hero-body-2": "Els socis i sòcies tenen preus especials a totes les peces. Enviament i punts de recollida disponibles.",
     "socis-preu": "SOCIS",
+    "descompte-preu": "-{{pct}}%",
     "enviament": "Enviament i punts de recollida disponibles!",
     "fitxa-1": "Teixit 100% cotó ecològic.",
     "fitxa-2": "Serigrafiat a Barcelona.",
