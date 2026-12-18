@@ -299,6 +299,7 @@
     "hero-body-1": "Samarretes, tote bags, gorres i altra roba serigrafiada a Barcelona. Cada compra sosté directament l'associació.",
     "hero-body-2": "Els socis i sòcies tenen preus especials a totes les peces. Enviament i punts de recollida disponibles.",
     "socis-preu": "SOCIS",
+    "descompte-preu": "-{{pct}}%",
     "enviament": "Enviament i punts de recollida disponibles!",
     "fitxa-1": "Teixit 100% cotó ecològic.",
     "fitxa-2": "Serigrafiat a Barcelona.",
@@ -750,5 +751,23 @@
     "buida": "No hi ha galeries disponibles",
     "no-trobada": "Galeria no trobada",
     "tornar": "Tornar a l'arxiu"
+  },
+  "promoFiAny": {
+    "outline": "Comunitat",
+    "eyebrow": "Descompte de fi d'any",
+    "percent": "–15 %",
+    "scope": "en tot el merch",
+    "validity": "Vàlid fins al 31 de desembre de 2026",
+    "home": {
+      "title-1": "Tanquem l'any",
+      "title-2": "en comunitat",
+      "body": "Fins al 31 de desembre, tot el merch té un <b>15 % de descompte</b>. Cada compra sosté l'associació i el que fem: festivals gratuïts, tallers i suport al talent local de la ciutat.",
+      "cta": "Anar a la botiga"
+    },
+    "shop": {
+      "title-1": "15 % de descompte",
+      "title-2": "en tot el merch",
+      "body": "Cada compra sosté directament l'associació: festivals gratuïts, tallers i suport al talent local."
+    }
   }
 }
