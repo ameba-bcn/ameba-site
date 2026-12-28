@@ -83,6 +83,11 @@ function ProductePage() {
   const name = product?.name || "";
   const images = product?.images || [];
   const description = product?.description ? urlify(product.description) : null;
+  // Written in the admin, one per line. Older API responses lack the field.
+  const features = (product?.features || "")
+    .split("\n")
+    .map((feature) => feature.trim())
+    .filter(Boolean);
   const priceLabel =
     product?.price_range || (product?.price ? formatPrice(product.price) : "");
   const discount = product?.discount || 0;
@@ -202,11 +207,13 @@ function ProductePage() {
                 </div>
               )}
 
-              <ul className="shop-product__facts">
-                <li>{t("botiga.fitxa-1")}</li>
-                <li>{t("botiga.fitxa-2")}</li>
-                <li>{t("botiga.fitxa-3")}</li>
-              </ul>
+              {features.length > 0 && (
+                <ul className="shop-product__facts">
+                  {features.map((feature, index) => (
+                    <li key={index}>{feature}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="shop-product__gallery">
