@@ -64,3 +64,31 @@ describe("ProductePage discount pill", () => {
     expect(await pillText()).toBe("SOCIS 17€");
   });
 });
+
+describe("ProductePage details list", () => {
+  const facts = () =>
+    [...document.querySelectorAll(".shop-product__facts li")].map(
+      (li) => li.textContent,
+    );
+
+  it("lists the lines written in the admin, skipping blank ones", async () => {
+    axiosInstance.get.mockResolvedValue({
+      data: { ...PRODUCT, features: "Tassa de ceràmica.\r\n\r\n 300 ml. \n" },
+    });
+    renderProduct();
+    await screen.findByRole("heading", { name: PRODUCT.name });
+
+    expect(facts()).toEqual(["Tassa de ceràmica.", "300 ml."]);
+  });
+
+  it.each([undefined, null, "", "\n"])(
+    "shows no list when there are no details (%j)",
+    async (features) => {
+      axiosInstance.get.mockResolvedValue({ data: { ...PRODUCT, features } });
+      renderProduct();
+      await screen.findByRole("heading", { name: PRODUCT.name });
+
+      expect(document.querySelector(".shop-product__facts")).toBeNull();
+    },
+  );
+});

@@ -17,11 +17,34 @@ const CardViewButton = ({
   activeSize = [],
 }) => {
   const [t] = useTranslation("translation");
-  const today = new Date();
-  const todayIsoString = today.toISOString();
   const buttonStyle = "boton--primary--solid";
 
   if (type === "ACTIVITAT") {
+    // Evento cancelado (gratuito o de pago): va antes que el resto de casos
+    if (cancelled) {
+      return (
+        <div className="card-view__button-wrapper">
+          <Button
+            variant="contained"
+            color="primary"
+            buttonSize="boton--medium"
+            disabled={true}
+            buttonStyle={buttonStyle}
+            icon={buttonIcon}
+            onClick={() => {}}
+          >
+            {t("events.button.cancelado")}
+          </Button>
+        </div>
+      );
+    }
+
+    // Evento caducado (gratuito o de pago). Se comparan fechas y no textos:
+    // la API las envía con la hora local (+01:00), no en UTC
+    if (datetime && new Date(datetime) < new Date()) {
+      return null;
+    }
+
     // Evento gratuito con inscripcion
     if (price === 0 && stock > 0) {
       return (
@@ -62,30 +85,6 @@ const CardViewButton = ({
 
     // Evento gratuito sin inscripcion
     if (price === 0 && stock === -1) {
-      return null;
-    }
-
-    // Evento cancelado
-    if (cancelled) {
-      return (
-        <div className="card-view__button-wrapper">
-          <Button
-            variant="contained"
-            color="primary"
-            buttonSize="boton--medium"
-            disabled={true}
-            buttonStyle={buttonStyle}
-            icon={buttonIcon}
-            onClick={() => {}}
-          >
-            {t("events.button.cancelado")}
-          </Button>
-        </div>
-      );
-    }
-
-    // Evento caducado
-    if (todayIsoString > datetime) {
       return null;
     }
 
