@@ -10,6 +10,7 @@ import LabDetail from "./LabDetail";
 vi.mock("../../axios", () => ({
   default: { get: vi.fn() },
   setAuthHeader: vi.fn(),
+  onSessionExpired: vi.fn(),
 }));
 
 const EVENT = {

@@ -8,6 +8,7 @@ import Payment from "./Payment";
 import CheckoutSummary from "./CheckoutSummary";
 import Button from "../button/Button";
 import RouteFallback from "../spinner/RouteFallback";
+import SignedOutRedirect from "../routing/SignedOutRedirect";
 import { formatPriceCA, isDeliveryComplete, isMemberCheckout } from "../../utils/utils";
 import useAuthStore from "../../stores/useAuthStore";
 import useCartStore from "../../stores/useCartStore";
@@ -167,7 +168,9 @@ function Checkout() {
   // back to "/" before the real cart ever gets a chance to load.
   if (!cartLoaded) return <RouteFallback />;
 
-  if ((!item_variants.length && !hasPendingPayment) || !isLoggedIn)
+  if (!isLoggedIn) return <SignedOutRedirect />;
+
+  if (!item_variants.length && !hasPendingPayment)
     return <Navigate to="/" replace />;
 
   const getStepState = (step) => {

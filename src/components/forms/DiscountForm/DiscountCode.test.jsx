@@ -62,7 +62,22 @@ describe("DiscountCode", () => {
     const form = screen.getByText("Aplica").closest("form");
     fireEvent.submit(form);
     await waitFor(() => {
-      expect(mockApplyDiscount).toHaveBeenCalledWith([1], "ABC123");
+      expect(mockApplyDiscount).toHaveBeenCalledWith("ABC123");
     });
+  });
+
+  it("confirms the code with the discount of the returned cart", async () => {
+    useCartStore.setState({
+      cart_data: mockCartRegular,
+      applyDiscount: vi.fn().mockResolvedValue({
+        item_variants: [{ discount_name: "Socis", discount_value: "10" }],
+      }),
+    });
+    renderWithProviders(<DiscountCode />);
+    fireEvent.change(screen.getByPlaceholderText("descompte"), {
+      target: { value: "ABC123" },
+    });
+    fireEvent.submit(screen.getByText("Aplica").closest("form"));
+    expect(await screen.findByText(/Socis/)).toBeInTheDocument();
   });
 });

@@ -197,7 +197,7 @@ describe("Integration: Discount code flow", () => {
     const form = screen.getByText("Aplica").closest("form");
     fireEvent.submit(form);
     await waitFor(() => {
-      expect(mockApplyDiscount).toHaveBeenCalledWith([1], "AMEBA1");
+      expect(mockApplyDiscount).toHaveBeenCalledWith("AMEBA1");
     });
   });
 });

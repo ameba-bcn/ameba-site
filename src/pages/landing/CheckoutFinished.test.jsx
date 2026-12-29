@@ -28,10 +28,18 @@ describe("CheckoutFinished", () => {
     useCartStore.setState({ cart_data: mockCartRegular, checkout: mockCheckoutPaid });
   });
 
-  it("shows success and clears the cart when there is no payment in the URL (free checkout)", () => {
-    renderWithProviders(<CheckoutFinished />, { route: "/resum-comanda" });
+  it("shows success and clears the cart after a free order", () => {
+    renderWithProviders(<CheckoutFinished />, {
+      route: { pathname: "/resum-comanda", state: { freeOrder: true } },
+    });
     expect(screen.getByText("Gràcies.")).toBeInTheDocument();
     expect(useCartStore.getState().cart_data).toEqual({});
+  });
+
+  it("does not claim success, nor clear the cart, when nothing was bought", () => {
+    renderWithProviders(<CheckoutFinished />, { route: "/resum-comanda" });
+    expect(screen.queryByText("Gràcies.")).not.toBeInTheDocument();
+    expect(useCartStore.getState().cart_data).toEqual(mockCartRegular);
   });
 
   it("trusts the PaymentIntent status over redirect_status", async () => {

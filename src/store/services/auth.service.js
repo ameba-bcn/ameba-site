@@ -156,6 +156,11 @@ const logout = () => {
         Authorization: `Bearer ${localStorage.getItem("access")}`,
       },
     })
+    .catch((error) => {
+      // Aunque el backend no responda, en este navegador la sesión se cierra:
+      // si no, al recargar se volvería a entrar.
+      console.warn("Logout request failed", error?.response?.status);
+    })
     .then(() => {
       localStorage.removeItem("access");
       localStorage.removeItem("refresh");

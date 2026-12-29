@@ -164,13 +164,14 @@ const useCartStore = create((set, get) => ({
     );
   },
 
-  applyDiscount: (item_variants, discountCode) => {
-    return CartService.applyDiscount(item_variants, discountCode).then(
+  applyDiscount: (discountCode) => {
+    return CartService.applyDiscount(discountCode).then(
       (response) => {
         set({ cart_data: response });
+        return response;
       },
       (error) => {
-        const message = error?.response?.data?.discount_code[0];
+        const message = error?.response?.data?.discount_code?.[0];
         notificationToast(message, "error");
         return Promise.reject();
       }

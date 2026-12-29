@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
 import PageLayout from "../../components/layout/PageLayout/PageLayout";
 import PageMeta from "../../components/seo/PageMeta";
@@ -15,8 +15,9 @@ const PAYMENT_STEP = 2;
 // `redirect_status` en la URL (3DS, PayPal, Satispay… salen de la web). Un
 // pago rechazado también vuelve aquí, así que no se puede dar por bueno: se
 // consulta el PaymentIntent y, si no se ha cobrado, se ofrece reintentar con
-// el mismo pago pendiente. Sin client_secret en la URL (checkout gratuito) es
-// un éxito directo.
+// el mismo pago pendiente. Un pedido gratuito no tiene client_secret: es un
+// éxito solo si viene de FreeCheckout, que ya lo ha confirmado. Entrar en esta
+// URL sin ninguna de las dos cosas no demuestra ninguna compra.
 function mapStatus(status) {
   if (status === "succeeded") return "succeeded";
   if (status === "processing") return "processing";
@@ -51,7 +52,11 @@ function CheckoutFinished() {
   const clientSecret = params.get("payment_intent_client_secret");
   const redirectStatus = params.get("redirect_status");
 
-  const [status, setStatus] = useState(clientSecret ? "checking" : "succeeded");
+  const isUnknownOrder = !clientSecret && !location.state?.freeOrder;
+
+  const [status, setStatus] = useState(
+    clientSecret ? "checking" : isUnknownOrder ? "unknown" : "succeeded",
+  );
 
   useEffect(() => {
     if (!clientSecret) return;
@@ -108,6 +113,8 @@ function CheckoutFinished() {
       </Button>
     </>
   );
+
+  if (isUnknownOrder) return <Navigate to="/" replace />;
 
   let panel;
   if (status === "checking") {

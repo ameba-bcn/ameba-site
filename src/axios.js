@@ -19,25 +19,55 @@ const axiosInstance = axios.create({
 });
 
 // Protección contra race conditions: si múltiples requests fallan con 401
-// simultáneamente, solo una debe hacer el refresh y las demás esperan.
-let isRefreshing = false;
-let refreshSubscribers = [];
+// simultáneamente, solo una hace el refresh y todas esperan la misma promesa
+// (también si falla: ninguna se queda colgada).
+let refreshPromise = null;
+let sessionExpiredListener = null;
 
-function onRefreshed(newAccessToken) {
-  refreshSubscribers.forEach((callback) => callback(newAccessToken));
-  refreshSubscribers = [];
+// El store de auth se registra aquí: importarlo desde este módulo crearía un
+// ciclo, porque los servicios que usa importan axios.
+export function onSessionExpired(listener) {
+  sessionExpiredListener = listener;
 }
 
-function addRefreshSubscriber(callback) {
-  refreshSubscribers.push(callback);
-}
-
-function clearSession() {
-  isRefreshing = false;
-  refreshSubscribers = [];
+// Solo cuando la sesión ya no vale (refresh ausente, caducado o rechazado por
+// el backend). Un fallo de red o un 5xx no es motivo para cerrarla.
+function expireSession() {
   localStorage.removeItem("access");
   localStorage.removeItem("refresh");
+  // El carrito guardado es el del usuario: de invitado no se puede leer. Lo
+  // recupera del backend al volver a entrar.
+  localStorage.removeItem("cart_id");
   setAuthHeader(null);
+  sessionExpiredListener?.();
+}
+
+function hasUsableRefreshToken() {
+  try {
+    const refresh = localStorage.getItem("refresh");
+    const { exp } = JSON.parse(atob(refresh.split(".")[1]));
+    return exp > Math.ceil(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
+function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = axiosInstance
+      .post("/token/refresh/", { refresh: localStorage.getItem("refresh") })
+      .then((response) => {
+        const { access, refresh } = response.data;
+        localStorage.setItem("access", access);
+        if (refresh) localStorage.setItem("refresh", refresh);
+        setAuthHeader(access);
+        return access;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
 }
 
 axiosInstance.interceptors.response.use(
@@ -84,84 +114,41 @@ axiosInstance.interceptors.response.use(
     );
 
     if (error.response.status === 401 && isRefreshRequest) {
-      clearSession();
-      window.location.href = "/inicia-sessio";
+      expireSession();
       return Promise.reject(error);
     }
 
     if (
-      error.response.data.code === "token_not_valid" &&
+      error.response.data?.code === "token_not_valid" &&
       error.response.status === 401 &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem("refresh");
 
-      if (!refreshToken) {
-        console.warn("Refresh token not available");
-        clearSession();
-        window.location.href = "/inicia-sessio";
-        return Promise.reject(error);
-      }
-
-      // Si ya hay un refresh en curso, encolar esta request
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          addRefreshSubscriber((newAccessToken) => {
-            originalRequest.headers["Authorization"] =
-              `Bearer ${newAccessToken}`;
-            resolve(axiosInstance(originalRequest));
-          });
-        });
-      }
-
-      let tokenParts;
-      try {
-        tokenParts = JSON.parse(atob(refreshToken.split(".")[1]));
-      } catch (e) {
-        console.warn("Refresh token is malformed");
-        clearSession();
-        window.location.href = "/inicia-sessio";
-        return Promise.reject(error);
-      }
-      const now = Math.ceil(Date.now() / 1000);
-
-      if (tokenParts.exp <= now) {
-        console.warn("Refresh token is expired", tokenParts.exp, now);
-        clearSession();
-        window.location.href = "/inicia-sessio";
-        return Promise.reject(error);
-      }
-
-      isRefreshing = true;
-
-      return axiosInstance
-        .post("/token/refresh/", { refresh: refreshToken })
-        .then((response) => {
-          const newAccessToken = response?.data.access;
-          const newRefreshToken = response?.data.refresh;
-
-          localStorage.setItem("access", newAccessToken);
-          if (newRefreshToken) {
-            localStorage.setItem("refresh", newRefreshToken);
+      let newAccessToken = null;
+      if (hasUsableRefreshToken()) {
+        try {
+          newAccessToken = await refreshAccessToken();
+        } catch (refreshError) {
+          console.warn("Token refresh failed", refreshError?.response?.status);
+          // Fallo temporal: la sesión sigue guardada para el próximo intento.
+          if (refreshError?.response?.status !== 401) {
+            return Promise.reject(refreshError);
           }
+        }
+      } else {
+        expireSession();
+      }
 
-          axiosInstance.defaults.headers["Authorization"] =
-            `Bearer ${newAccessToken}`;
-
-          originalRequest.headers["Authorization"] =
-            `Bearer ${newAccessToken}`;
-
-          isRefreshing = false;
-          onRefreshed(newAccessToken);
-
-          return axiosInstance(originalRequest);
-        })
-        .catch((err) => {
-          clearSession();
-          console.warn("Token refresh failed", err?.response?.status);
-          return Promise.reject(err);
-        });
+      // Sin sesión se repite como invitado: el contenido público se ve igual y
+      // lo privado responde 401. De llevar al login se encargan las páginas
+      // privadas (SignedOutRedirect).
+      if (newAccessToken) {
+        originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
+      } else {
+        delete originalRequest.headers["Authorization"];
+      }
+      return axiosInstance(originalRequest);
     }
     return Promise.reject(error);
   }

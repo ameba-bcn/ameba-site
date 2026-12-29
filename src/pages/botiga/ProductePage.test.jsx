@@ -9,6 +9,7 @@ import ProductePage from "./ProductePage";
 vi.mock("../../axios", () => ({
   default: { get: vi.fn() },
   setAuthHeader: vi.fn(),
+  onSessionExpired: vi.fn(),
 }));
 
 const PRODUCT = {

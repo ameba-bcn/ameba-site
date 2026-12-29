@@ -212,7 +212,7 @@ describe("useCartStore - applyDiscount", () => {
     const discountedCart = { id: "123", total: "20.00 €" };
     CartService.applyDiscount.mockResolvedValue(discountedCart);
 
-    await useCartStore.getState().applyDiscount([1], "AMEBA20");
+    await useCartStore.getState().applyDiscount("AMEBA20");
     expect(useCartStore.getState().cart_data).toEqual(discountedCart);
   });
 
@@ -220,7 +220,7 @@ describe("useCartStore - applyDiscount", () => {
     CartService.applyDiscount.mockRejectedValue({
       response: { data: { discount_code: ["Invalid code"] } },
     });
-    await expect(useCartStore.getState().applyDiscount([1], "BAD")).rejects.toBeUndefined();
+    await expect(useCartStore.getState().applyDiscount("BAD")).rejects.toBeUndefined();
   });
 });
 
@@ -303,7 +303,7 @@ describe("useCartStore - error message content", () => {
       response: { data: { discount_code: ["Codi caducat"] } },
     });
     try {
-      await useCartStore.getState().applyDiscount([1], "OLD");
+      await useCartStore.getState().applyDiscount("OLD");
     } catch {
       /* expected */
     }
@@ -396,7 +396,7 @@ describe("useCartStore - full lifecycle battery", () => {
       item_variant_ids: [2],
       total: "20.00 €",
     });
-    await store().applyDiscount([2], "AMEBA20");
+    await store().applyDiscount("AMEBA20");
     expect(useCartStore.getState().cart_data.total).toBe("20.00 €");
 
     CartService.checkoutCart.mockResolvedValueOnce({ amount: 2000, id: "checkout-1" });

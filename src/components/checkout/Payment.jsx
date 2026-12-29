@@ -67,7 +67,7 @@ export default function Payment({ onRestart = null }) {
 
       <div className="payment-box">
         {isPaymentFree ? (
-          <FreeCheckout />
+          <FreeCheckout onRestart={onRestart} />
         ) : isStripeReady ? (
           <Elements stripe={stripePromise} options={options}>
             <PaymentForm

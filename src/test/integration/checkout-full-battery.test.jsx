@@ -207,7 +207,7 @@ describe.each(MATRIX)("Checkout battery: $label", ({ member, mobile }) => {
     });
     fireEvent.submit(screen.getByText("Aplica").closest("form"));
     await waitFor(() => {
-      expect(mockApplyDiscount).toHaveBeenCalledWith([1], "AMEBA1");
+      expect(mockApplyDiscount).toHaveBeenCalledWith("AMEBA1");
     });
   });
 

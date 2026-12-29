@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
 import FreeCheckout from "./FreeCheckout";
 import useCartStore from "../../stores/useCartStore";
 import useAuthStore from "../../stores/useAuthStore";
@@ -60,5 +61,41 @@ describe("FreeCheckout", () => {
     await vi.waitFor(() => {
       expect(mockGetCart).toHaveBeenCalled();
     });
+  });
+
+  const LocationProbe = () => {
+    const { pathname, state } = useLocation();
+    return <output data-testid="where">{`${pathname} ${JSON.stringify(state)}`}</output>;
+  };
+
+  it("goes to the summary only once the order is confirmed", async () => {
+    let confirm;
+    setupMocks();
+    useCartStore.setState({
+      checkoutPaymentCart: vi.fn(() => new Promise((resolve) => (confirm = resolve))),
+    });
+    renderWithProviders(<><FreeCheckout /><LocationProbe /></>, { route: "/pagament" });
+    fireEvent.click(screen.getByText("finalitza"));
+    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByTestId("where")).toHaveTextContent("/pagament");
+    confirm();
+    await vi.waitFor(() =>
+      expect(screen.getByTestId("where")).toHaveTextContent(
+        '/resum-comanda {"freeOrder":true}',
+      ),
+    );
+  });
+
+  it("goes back to the review step, without a summary, if the order fails", async () => {
+    const onRestart = vi.fn();
+    setupMocks();
+    useCartStore.setState({ checkoutPaymentCart: vi.fn().mockRejectedValue() });
+    renderWithProviders(
+      <><FreeCheckout onRestart={onRestart} /><LocationProbe /></>,
+      { route: "/pagament" },
+    );
+    fireEvent.click(screen.getByText("finalitza"));
+    await vi.waitFor(() => expect(onRestart).toHaveBeenCalled());
+    expect(screen.getByTestId("where")).toHaveTextContent("/pagament");
   });
 });
