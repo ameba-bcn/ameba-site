@@ -484,8 +484,7 @@
     "meta-title": "Entrada",
     "eyebrow": "Entrada digital",
     "text": "Lleva esta pantalla en el móvil o impresa: es lo que te dará acceso.",
-    "checked-in": "Ya validada",
-    "pending": "Pendiente de acceso",
+    "valid": "Entrada válida",
     "assistent": "Asistente",
     "variant": "Modalidad"
   },

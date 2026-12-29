@@ -47,7 +47,7 @@ export default function EventTicket() {
           text={t("ticket.text")}
         >
           <DigitalCard
-            badge={t(ticket.checked_in ? "ticket.checked-in" : "ticket.pending")}
+            badge={t("ticket.valid")}
             title={ticket.event}
             subtitle={attendeeName}
             rows={[
