@@ -96,11 +96,20 @@ export function isDeliveryComplete(cart_data = {}) {
       !!shipping_postal_code
     );
   }
-  return true;
+  return false;
 }
 
+// Cada id se repite una vez por unidad. De los que están en los dos carritos
+// se conserva la cantidad mayor.
 export function mergeCartIds(arr1, arr2) {
-  return [...new Set([...arr1, ...arr2])];
+  const pending = [...arr1];
+  const onlyInSecond = arr2.filter((id) => {
+    const index = pending.indexOf(id);
+    if (index === -1) return true;
+    pending.splice(index, 1);
+    return false;
+  });
+  return [...arr1, ...onlyInSecond];
 }
 
 // Funcion que calcula cuantas celdas vacias hay en ultima fila y permite alinear el ultimo elemento

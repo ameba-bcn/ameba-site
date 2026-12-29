@@ -22,9 +22,8 @@ export default function LogComponent() {
 
   if (redirect) {
     if (isLogin) {
-      return (
-        <Navigate to={item_variant_ids.length > 0 ? "/pagament" : "/"} replace />
-      );
+      const home = item_variant_ids.length > 0 ? "/pagament" : "/";
+      return <Navigate to={location.state?.from || home} replace />;
     }
     return <Navigate to="/activate" state={{ email: redirect }} replace />;
   }

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, screen, fireEvent, waitFor } from "@testing-library/react";
 import DeliveryMethod from "./DeliveryMethod";
 import useCartStore from "../../../stores/useCartStore";
 import renderWithProviders from "../../../test/helpers/renderWithProviders";
@@ -24,7 +24,7 @@ describe("DeliveryMethod", () => {
   it("auto-saves pickup at the first location when no delivery_method is set yet", async () => {
     const mockSetDeliveryMethod = vi.fn().mockResolvedValue();
     useCartStore.setState({
-      cart_data: mockCartRegular,
+      cart_data: { ...mockCartRegular, delivery_method: "", pickup_location: "" },
       setDeliveryMethod: mockSetDeliveryMethod,
     });
     renderWithProviders(<DeliveryMethod />);
@@ -34,6 +34,35 @@ describe("DeliveryMethod", () => {
         pickup_location: "trama",
       });
     });
+  });
+
+  it("auto-saves pickup when an article is added with the checkout already open", async () => {
+    const mockSetDeliveryMethod = vi.fn().mockResolvedValue();
+    useCartStore.setState({
+      cart_data: mockCartMember,
+      setDeliveryMethod: mockSetDeliveryMethod,
+    });
+    renderWithProviders(<DeliveryMethod />);
+    expect(mockSetDeliveryMethod).not.toHaveBeenCalled();
+
+    act(() => {
+      useCartStore.setState({
+        cart_data: { ...mockCartRegular, delivery_method: "", pickup_location: "" },
+      });
+    });
+    await waitFor(() => {
+      expect(mockSetDeliveryMethod).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("keeps the delivery method the cart already has", () => {
+    const mockSetDeliveryMethod = vi.fn().mockResolvedValue();
+    useCartStore.setState({
+      cart_data: mockCartRegular,
+      setDeliveryMethod: mockSetDeliveryMethod,
+    });
+    renderWithProviders(<DeliveryMethod />);
+    expect(mockSetDeliveryMethod).not.toHaveBeenCalled();
   });
 
   it("renders both delivery method tiles", () => {

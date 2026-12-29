@@ -104,7 +104,12 @@ function App() {
 
     const refresh = localStorage.getItem("refresh");
     if (refresh) {
+      const isLoggedIn = () => useAuthStore.getState().isLoggedIn;
       validateLocalToken(refresh)
+        .catch((error) => {
+          // Fallo temporal con la sesión aún guardada: se sigue con ella.
+          if (!isLoggedIn()) throw error;
+        })
         .then(() => {
           setLoggedUser();
           return getUserData().then((data) => {
@@ -114,7 +119,9 @@ function App() {
             return undefined;
           });
         })
-        .catch(() => setGuestUser());
+        .catch(() => {
+          if (!isLoggedIn()) setGuestUser();
+        });
     } else {
       setGuestUser();
     }

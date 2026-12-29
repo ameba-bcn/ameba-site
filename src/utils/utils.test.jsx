@@ -49,8 +49,13 @@ describe("mergeCartIds", () => {
     expect(mergeCartIds([1, 2], [3, 4])).toEqual([1, 2, 3, 4]);
   });
 
-  it("deduplicates overlapping IDs", () => {
+  it("does not add up the items that are in both", () => {
     expect(mergeCartIds([1, 2, 3], [2, 3, 4])).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps the units of each item, the most of both carts", () => {
+    expect(mergeCartIds([5, 5], [5])).toEqual([5, 5]);
+    expect(mergeCartIds([5], [5, 5, 7])).toEqual([5, 5, 7]);
   });
 
   it("handles empty first array", () => {

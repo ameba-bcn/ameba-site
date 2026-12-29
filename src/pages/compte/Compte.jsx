@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageLayout from "../../components/layout/PageLayout/PageLayout";
 import PageMeta from "../../components/seo/PageMeta";
+import SignedOutRedirect from "../../components/routing/SignedOutRedirect";
 import useAuthStore from "../../stores/useAuthStore";
 import { getExpiryYear, isDateExpired } from "../../utils/utils";
 import AccountData from "./views/AccountData";
@@ -24,7 +25,7 @@ function Compte() {
   const isMembershipExpired = isDateExpired(user_member_data?.expires);
 
   if (!isLoggedIn) {
-    return <Navigate to="/" replace />;
+    return <SignedOutRedirect />;
   }
 
   if (location.pathname === "/compte") {

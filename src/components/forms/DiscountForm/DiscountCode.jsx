@@ -4,14 +4,13 @@ import { validate } from "./DiscountCodeValidate";
 import { useFormik } from "formik";
 import "../Log.style.css";
 import "./DiscountCode.style.css";
-import notificationToast, { isEmptyObject } from "../../../utils/utils";
+import { isEmptyObject } from "../../../utils/utils";
 import { useTranslation } from "react-i18next";
 import useCartStore from "../../../stores/useCartStore";
 
 export default function DiscountCode() {
   const [t] = useTranslation("translation");
-  const { cart_data = {}, applyDiscount } = useCartStore();
-  const { item_variant_ids = [], item_variants = [] } = cart_data;
+  const applyDiscount = useCartStore((state) => state.applyDiscount);
   const [loading, setLoading] = useState(false);
   const [applied, setApplied] = useState(null);
 
@@ -30,10 +29,10 @@ export default function DiscountCode() {
   const handleSubmitDiscount = (value) => {
     setLoading(true);
     setApplied(null);
-    applyDiscount(item_variant_ids, value.code)
+    applyDiscount(value.code)
       .then((data) => {
         setLoading(false);
-        const discounted = (data?.item_variants || item_variants).find(
+        const discounted = (data?.item_variants || []).find(
           (item) => item.discount_name || item.discount_value,
         );
         if (discounted) {
@@ -43,11 +42,8 @@ export default function DiscountCode() {
           });
         }
       })
-      .catch((err) => {
-        console.warn("ERROR: ", err);
-        setLoading(false);
-        notificationToast("", err?.message || t("errors.descompte"), "error");
-      });
+      // El store ya avisa del motivo.
+      .catch(() => setLoading(false));
   };
 
   return (

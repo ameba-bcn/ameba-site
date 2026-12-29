@@ -18,6 +18,8 @@ export const mockCartRegular = {
     },
   ],
   item_variant_ids: [1],
+  delivery_method: "pickup",
+  pickup_location: "trama",
 };
 
 export const mockCartMultipleItems = {
@@ -50,6 +52,8 @@ export const mockCartMultipleItems = {
     },
   ],
   item_variant_ids: [1, 2],
+  delivery_method: "pickup",
+  pickup_location: "trama",
 };
 
 export const mockCartMember = {
@@ -110,6 +114,8 @@ export const mockCartDiscounted = {
     },
   ],
   item_variant_ids: [1],
+  delivery_method: "pickup",
+  pickup_location: "trama",
 };
 
 export const mockCheckoutPaid = {
@@ -205,4 +211,6 @@ export const mockCartMultipleUnits = {
     },
   ],
   item_variant_ids: [1, 1],
+  delivery_method: "pickup",
+  pickup_location: "trama",
 };

@@ -77,12 +77,12 @@ export default function DeliveryMethod() {
 
   // Sensible default: pickup at the first location, saved automatically so
   // "ves al pagament" doesn't fail on a choice nobody had to actively make.
+  // Not only on mount: the first article may be added with the checkout open.
+  const needsDefault = !delivery_method && hasArticlesCheckout(item_variants);
   useEffect(() => {
-    if (!delivery_method && hasArticlesCheckout(item_variants)) {
-      selectPickup(pickup);
-    }
+    if (needsDefault) selectPickup(pickup);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [needsDefault]);
 
   const handleMethodChange = (value) => {
     if (value === "pickup") {

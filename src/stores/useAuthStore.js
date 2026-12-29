@@ -5,7 +5,7 @@ import i18next from "../i18next";
 import useProfileStore from "./useProfileStore";
 import useCartStore from "./useCartStore";
 import { safeLocalStorage } from "../utils/safeStorage";
-import { setAuthHeader } from "../axios";
+import { onSessionExpired } from "../axios";
 
 const access = safeLocalStorage.getItem("access");
 const refresh = safeLocalStorage.getItem("refresh");
@@ -29,6 +29,9 @@ export const defaultMemberData = {
 
 const useAuthStore = create((set) => ({
   isLoggedIn: !!access,
+  // La sesión caducó sola (no es un logout): las páginas privadas mandan al
+  // login en vez de a la portada.
+  sessionExpired: false,
   user: access ? { access, refresh } : null,
   user_data: { ...defaultUserData },
   user_member_data: { ...defaultMemberData },
@@ -51,7 +54,7 @@ const useAuthStore = create((set) => ({
   login: (username, password) => {
     return AuthService.login(username, password).then(
       (data) => {
-        set({ isLoggedIn: true, user: data });
+        set({ isLoggedIn: true, sessionExpired: false, user: data });
         useProfileStore.getState().setLoggedUser();
       },
       (error) => {
@@ -70,12 +73,9 @@ const useAuthStore = create((set) => ({
         set({ isLoggedIn: true, user: response.data });
       },
       (error) => {
+        // Si el backend rechaza el token, axios ya ha cerrado la sesión
+        // (onSessionExpired). Cualquier otro fallo es temporal y se conserva.
         const message = error.response?.data?.detail;
-        localStorage.removeItem("access");
-        localStorage.removeItem("refresh");
-        localStorage.removeItem("cart_id");
-        setAuthHeader(null);
-        set({ isLoggedIn: false, user: null });
         return Promise.reject(new Error(message || "Token validation failed"));
       },
     );
@@ -160,7 +160,7 @@ const useAuthStore = create((set) => ({
     return AuthService.validateEmail(token).then(
       (data) => {
         if (data?.access) {
-          set({ isLoggedIn: true, user: data });
+          set({ isLoggedIn: true, sessionExpired: false, user: data });
           useProfileStore.getState().setLoggedUser();
         }
       },
@@ -201,28 +201,17 @@ const useAuthStore = create((set) => ({
   },
 
   logout: () => {
-    AuthService.logout().then(
-      () => {
-        set({
-          isLoggedIn: false,
-          user: null,
-          user_data: { ...defaultUserData },
-        });
-        useCartStore.getState().clearCart();
-        useProfileStore.getState().setGuestUser();
-      },
-      (error) => {
-        const message = error.response?.data;
-        set({
-          isLoggedIn: false,
-          user: null,
-          user_data: { ...defaultUserData },
-        });
-        useCartStore.getState().clearCart();
-        useProfileStore.getState().setGuestUser();
-        notificationToast(message, "error");
-      },
-    );
+    return AuthService.logout().then(() => {
+      set({
+        isLoggedIn: false,
+        sessionExpired: false,
+        user: null,
+        user_data: { ...defaultUserData },
+        user_member_data: { ...defaultMemberData },
+      });
+      useCartStore.getState().clearCart();
+      useProfileStore.getState().setGuestUser();
+    });
   },
 
   deleteUser: () => {
@@ -235,5 +224,17 @@ const useAuthStore = create((set) => ({
     );
   },
 }));
+
+onSessionExpired(() => {
+  useAuthStore.setState({
+    isLoggedIn: false,
+    sessionExpired: true,
+    user: null,
+    user_data: { ...defaultUserData },
+    user_member_data: { ...defaultMemberData },
+  });
+  useCartStore.setState({ cart_data: {} });
+  useProfileStore.getState().setGuestUser();
+});
 
 export default useAuthStore;
