@@ -2,7 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, screen, fireEvent, waitFor } from "@testing-library/react";
 import DeliveryMethod from "./DeliveryMethod";
+import useAuthStore from "../../../stores/useAuthStore";
 import useCartStore from "../../../stores/useCartStore";
+import { getSavedAddress, setSavedAddress } from "../../../utils/savedAddress";
 import renderWithProviders from "../../../test/helpers/renderWithProviders";
 import { mockCartRegular, mockCartMember } from "../../../test/mocks/data";
 
@@ -187,5 +189,107 @@ describe("DeliveryMethod", () => {
 
     fireEvent.click(screen.getByText("Canvia a Recollida"));
     expect(document.getElementById("shipping_name")).not.toBeInTheDocument();
+  });
+
+  describe("save address for next purchases", () => {
+    const EMAIL = "jane@ameba.cat";
+    const ADDRESS = {
+      shipping_name: "Jane Doe",
+      shipping_address: "Carrer Fictici, 1",
+      shipping_postal_code: "08001",
+      shipping_city: "Barcelona",
+    };
+    const checkbox = () => document.getElementById("save_address");
+    const fill = (values) =>
+      Object.entries(values).forEach(([id, value]) =>
+        fireEvent.change(document.getElementById(id), { target: { value } }),
+      );
+
+    // Like the API: the cart comes back with what was sent
+    const setDeliveryMethod = vi.fn((payload) => {
+      const { cart_data } = useCartStore.getState();
+      useCartStore.setState({ cart_data: { ...cart_data, ...payload } });
+      return Promise.resolve();
+    });
+
+    const openShipping = () => {
+      const view = renderWithProviders(<DeliveryMethod />);
+      fireEvent.click(document.getElementById("delivery_method-shipping"));
+      return view;
+    };
+
+    beforeEach(() => {
+      useAuthStore.setState({ user_data: { email: EMAIL } });
+      useCartStore.setState({ cart_data: mockCartRegular, setDeliveryMethod });
+    });
+
+    it("saves nothing unless the box is ticked", async () => {
+      openShipping();
+      expect(checkbox()).not.toBeChecked();
+      fill(ADDRESS);
+      await waitFor(() =>
+        expect(setDeliveryMethod).toHaveBeenLastCalledWith({
+          delivery_method: "shipping",
+          ...ADDRESS,
+        }),
+      );
+      expect(getSavedAddress(EMAIL)).toBeNull();
+    });
+
+    it("saves the address when ticked, and only once it is valid", async () => {
+      openShipping();
+      fireEvent.click(checkbox());
+      fill({ ...ADDRESS, shipping_postal_code: "07001" });
+      expect(getSavedAddress(EMAIL)).toBeNull();
+      fill({ shipping_postal_code: "08001" });
+      await waitFor(() => expect(getSavedAddress(EMAIL)).toEqual(ADDRESS));
+    });
+
+    it("fills in the saved address in the next cart and sends it", async () => {
+      setSavedAddress(EMAIL, ADDRESS);
+      openShipping();
+      await waitFor(() =>
+        expect(document.getElementById("shipping_address")).toHaveValue(
+          ADDRESS.shipping_address,
+        ),
+      );
+      expect(checkbox()).toBeChecked();
+      expect(setDeliveryMethod).toHaveBeenLastCalledWith({
+        delivery_method: "shipping",
+        ...ADDRESS,
+      });
+    });
+
+    it("keeps the address the cart already has", () => {
+      setSavedAddress(EMAIL, ADDRESS);
+      const other = { ...ADDRESS, shipping_address: "Carrer Altre, 2" };
+      useCartStore.setState({ cart_data: { ...mockCartRegular, ...other } });
+      openShipping();
+      expect(document.getElementById("shipping_address")).toHaveValue(
+        other.shipping_address,
+      );
+      expect(setDeliveryMethod).toHaveBeenLastCalledWith({
+        delivery_method: "shipping",
+      });
+    });
+
+    it("forgets the address when unticked, without emptying the form", async () => {
+      setSavedAddress(EMAIL, ADDRESS);
+      openShipping();
+      await waitFor(() =>
+        expect(document.getElementById("shipping_city")).toHaveValue("Barcelona"),
+      );
+      fireEvent.click(checkbox());
+      expect(checkbox()).not.toBeChecked();
+      expect(getSavedAddress(EMAIL)).toBeNull();
+      expect(document.getElementById("shipping_city")).toHaveValue("Barcelona");
+    });
+
+    it("does not show it to another account", () => {
+      setSavedAddress("other@ameba.cat", ADDRESS);
+      openShipping();
+      expect(checkbox()).not.toBeChecked();
+      expect(document.getElementById("shipping_address")).toHaveValue("");
+    });
   });
 });

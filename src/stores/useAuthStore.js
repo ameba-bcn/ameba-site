@@ -5,6 +5,7 @@ import i18next from "../i18next";
 import useProfileStore from "./useProfileStore";
 import useCartStore from "./useCartStore";
 import { safeLocalStorage } from "../utils/safeStorage";
+import { clearSavedAddress } from "../utils/savedAddress";
 import { onSessionExpired } from "../axios";
 
 const access = safeLocalStorage.getItem("access");
@@ -202,6 +203,8 @@ const useAuthStore = create((set) => ({
 
   logout: () => {
     return AuthService.logout().then(() => {
+      // Puede ser un ordenador compartido. Si la sesión solo caduca se conserva.
+      clearSavedAddress();
       set({
         isLoggedIn: false,
         sessionExpired: false,

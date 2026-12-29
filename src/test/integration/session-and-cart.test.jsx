@@ -10,6 +10,7 @@ import useProfileStore from "../../stores/useProfileStore";
 import SignedOutRedirect from "../../components/routing/SignedOutRedirect";
 import renderWithProviders from "../helpers/renderWithProviders";
 import { isDeliveryComplete } from "../../utils/utils";
+import { getSavedAddress, setSavedAddress } from "../../utils/savedAddress";
 
 vi.mock("react-toastify", () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
@@ -140,6 +141,19 @@ describe("sesión", () => {
     expect(localStorage.getItem("access")).toBeNull();
     expect(localStorage.getItem("refresh")).toBeNull();
     expect(useAuthStore.getState().isLoggedIn).toBe(false);
+  });
+
+  it("la dirección guardada se borra al cerrar sesión, no si solo caduca", async () => {
+    const address = { shipping_address: "Carrer Fictici, 1" };
+    setSavedAddress("jane@ameba.cat", address);
+    signIn("old", -60);
+    await axiosInstance.get("/events/");
+    expect(useAuthStore.getState().sessionExpired).toBe(true);
+    expect(getSavedAddress("jane@ameba.cat")).toMatchObject(address);
+
+    signIn("fresh", 3600);
+    await useAuthStore.getState().logout();
+    expect(getSavedAddress("jane@ameba.cat")).toBeNull();
   });
 
   const Where = () => {

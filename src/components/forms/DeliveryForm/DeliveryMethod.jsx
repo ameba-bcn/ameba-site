@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import { useTranslation } from "react-i18next";
+import useAuthStore from "../../../stores/useAuthStore";
 import useCartStore from "../../../stores/useCartStore";
 import OptionTile from "./OptionTile";
 import PickupPointList from "./PickupPointList";
@@ -9,6 +10,12 @@ import AddressForm from "./AddressForm";
 import Checkbox from "./Checkbox";
 import { validate } from "./DeliveryMethodValidate";
 import { formatPriceCA, hasArticlesCheckout, isEmptyObject } from "../../../utils/utils";
+import {
+  clearSavedAddress,
+  getSavedAddress,
+  hasAddress,
+  setSavedAddress,
+} from "../../../utils/savedAddress";
 import "./DeliveryMethod.style.css";
 
 export const PICKUP_LOCATIONS = [
@@ -43,7 +50,10 @@ export default function DeliveryMethod() {
 
   const [method, setMethod] = useState(delivery_method || "pickup");
   const [pickup, setPickup] = useState(pickup_location || "trama");
-  const [saveAddress, setSaveAddress] = useState(true);
+  const email = useAuthStore((state) => state.user_data?.email);
+  // null = sin tocar: marcada solo si ya hay una dirección guardada.
+  const [saveChoice, setSaveChoice] = useState(null);
+  const saveAddress = saveChoice ?? !!getSavedAddress(email);
   const [saveState, setSaveState] = useState("idle"); // idle | saving | saved
   const autosaveTimer = useRef(null);
 
@@ -99,7 +109,11 @@ export default function DeliveryMethod() {
     // PATCH si el código postal está puesto y cae fuera de la península, y
     // isDeliveryComplete sigue bloqueando el paso al pago hasta que la
     // dirección esté entera.
-    setDeliveryMethod({ delivery_method: "shipping" });
+    //
+    // Un carrito nuevo llega sin dirección: si hay una guardada va en este
+    // mismo PATCH, y el formulario se rellena con la respuesta.
+    const saved = hasAddress(cart_data) ? null : getSavedAddress(email);
+    setDeliveryMethod({ delivery_method: "shipping", ...saved });
   };
 
   // No explicit "save address" button: once every field is filled in and
@@ -122,6 +136,17 @@ export default function DeliveryMethod() {
     return () => clearTimeout(autosaveTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formik.values, formik.dirty, method]);
+
+  useEffect(() => {
+    if (method !== "shipping" || !saveAddress) return;
+    if (!isEmptyObject(validate(formik.values))) return;
+    setSavedAddress(email, formik.values);
+  }, [method, saveAddress, email, formik.values]);
+
+  const handleSaveAddressChange = () => {
+    if (saveAddress) clearSavedAddress();
+    setSaveChoice(!saveAddress);
+  };
 
   if (!hasArticlesCheckout(item_variants)) return null;
 
@@ -179,7 +204,7 @@ export default function DeliveryMethod() {
           <Checkbox
             id="save_address"
             checked={saveAddress}
-            onChange={() => setSaveAddress((value) => !value)}
+            onChange={handleSaveAddressChange}
             label={t("checkout.desa-adreca-properes")}
           />
           {saveState !== "idle" && (
