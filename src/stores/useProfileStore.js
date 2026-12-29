@@ -22,6 +22,7 @@ const useProfileStore = create((set) => ({
       (error) => {
         const message = error.response?.data?.email;
         notificationToast(message, "error");
+        return Promise.reject(error);
       }
     );
   },
