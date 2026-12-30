@@ -62,4 +62,18 @@ describe("Legal", () => {
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("explains the saved address in the cookies policy, with its own date", async () => {
+    renderWithProviders(<Legal />, { route: "/legal" });
+    await waitFor(() => expect(dataService.getLegal).toHaveBeenCalled());
+
+    // Policies without their own date keep the general one.
+    expect(screen.getByText("Actualitzat el gener de 2026")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /galetes/i }));
+    const paragraph = screen.getByText(/desa aquesta adreça per a properes compres/i);
+    expect(paragraph.tagName).toBe("P");
+    expect(paragraph).not.toHaveTextContent(/stripe/i);
+    expect(screen.getByText("Actualitzat el desembre de 2026")).toBeInTheDocument();
+  });
 });
