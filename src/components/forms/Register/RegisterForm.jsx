@@ -108,6 +108,8 @@ export default function RegisterForm({ setRedirect }) {
         {firstError}
       </div>
 
+      <p className="auth-form__note">{t("login.registre-newsletter")}</p>
+
       <Button
         type="submit"
         className=""

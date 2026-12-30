@@ -161,9 +161,13 @@ function Legal() {
                       </button>
                       {isOpen && (
                         <div className="legal-page__accordion-body">
-                          <p>{t(`legal.policy-${key}-body`)}</p>
+                          {t(`legal.policy-${key}-body`)
+                            .split("\n\n")
+                            .map((paragraph) => (
+                              <p key={paragraph}>{paragraph}</p>
+                            ))}
                           <span className="legal-page__accordion-updated">
-                            {t("legal.policy-updated")}
+                            {t([`legal.policy-${key}-updated`, "legal.policy-updated"])}
                           </span>
                         </div>
                       )}
