@@ -240,6 +240,13 @@
   color: rgba(242, 227, 201, 0.55);
 }
 
+.auth-form__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(242, 227, 201, 0.8);
+}
+
 .auth-form__message {
   min-height: 20px;
   font-size: 13px;

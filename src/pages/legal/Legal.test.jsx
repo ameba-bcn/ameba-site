@@ -67,6 +67,7 @@ describe("Legal", () => {
     renderWithProviders(<Legal />, { route: "/legal" });
     await waitFor(() => expect(dataService.getLegal).toHaveBeenCalled());
 
+    fireEvent.click(screen.getByRole("button", { name: /avís legal/i }));
     // Policies without their own date keep the general one.
     expect(screen.getByText("Actualitzat el gener de 2026")).toBeInTheDocument();
 
